@@ -41,25 +41,32 @@ export const EducationView: React.FC<EducationViewProps> = ({
 }) => {
   // Helper to extract or initialize tier with N/A defaults
   const getTierData = (level: '10th' | '12th' | 'ug' | 'pg', defaultDeg: string): TierState => {
-    const existing = educationList.find((e) => {
-      if (e.level === level) return true;
-      if (e.id === `edu-${level}` || e.id === `edu_${level}`) return true;
-      const deg = (e.degree || '').toLowerCase();
-      const inst = (e.institution || '').toLowerCase();
-      if (level === '10th') {
-        return deg.includes('10th') || deg.includes('secondary') || inst.includes('10th') || inst.includes('matric');
-      }
-      if (level === '12th') {
-        return deg.includes('12th') || deg.includes('intermediate') || deg.includes('higher secondary') || deg.includes('+2') || inst.includes('12th') || inst.includes('inter');
-      }
-      if (level === 'pg') {
-        return deg.includes('master') || deg.includes('m.tech') || deg.includes('mca') || deg.includes('mba') || deg.includes('m.s') || deg.includes('post');
-      }
-      if (level === 'ug') {
-        return deg.includes('bachelor') || deg.includes('b.tech') || deg.includes('b.e') || deg.includes('bca') || deg.includes('b.sc') || deg.includes('under') || (!deg.includes('10th') && !deg.includes('12th') && !deg.includes('master'));
-      }
-      return false;
-    });
+    const exactMatch = educationList.find(
+      (e) => e.level === level || e.id === `edu-${level}` || e.id === `edu_${level}`
+    );
+
+    const existing =
+      exactMatch ||
+      educationList.find((e) => {
+        if (e.level === '10th' || e.level === '12th' || e.level === 'ug' || e.level === 'pg') {
+          return false;
+        }
+        const deg = (e.degree || '').toLowerCase();
+        const inst = (e.institution || '').toLowerCase();
+        if (level === '10th') {
+          return deg.includes('10th') || deg.includes('secondary') || inst.includes('10th') || inst.includes('matric');
+        }
+        if (level === '12th') {
+          return deg.includes('12th') || deg.includes('intermediate') || deg.includes('higher secondary') || deg.includes('+2') || inst.includes('12th') || inst.includes('inter');
+        }
+        if (level === 'pg') {
+          return deg.includes('master') || deg.includes('m.tech') || deg.includes('mca') || deg.includes('mba') || deg.includes('m.s') || deg.includes('post');
+        }
+        if (level === 'ug') {
+          return deg.includes('bachelor') || deg.includes('b.tech') || deg.includes('b.e') || deg.includes('bca') || deg.includes('b.sc') || deg.includes('under');
+        }
+        return false;
+      });
 
     if (existing) {
       return {
@@ -68,7 +75,10 @@ export const EducationView: React.FC<EducationViewProps> = ({
         board: existing.board || DEFAULT_NA,
         startYear: existing.startYear || DEFAULT_NA,
         graduationYear: existing.graduationYear || DEFAULT_NA,
-        percentage: existing.percentage || existing.cgpa || DEFAULT_NA,
+        percentage:
+          level === 'ug' || level === 'pg'
+            ? existing.cgpa || existing.percentage || DEFAULT_NA
+            : existing.percentage || existing.cgpa || DEFAULT_NA,
         degree: existing.degree || defaultDeg,
         branch: existing.branch || (level === '10th' || level === '12th' ? 'General' : DEFAULT_NA),
         rollNo: existing.rollNo || DEFAULT_NA,

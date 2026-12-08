@@ -21,6 +21,7 @@ import { ExperienceView } from './views/ExperienceView';
 import { SkillsView } from './views/SkillsView';
 import { ProjectsView } from './views/ProjectsView';
 import { CertificatesView } from './views/CertificatesView';
+import { AchievementsView } from './views/AchievementsView';
 import { ResumeVaultView } from './views/ResumeVaultView';
 import { AnswerBankView } from './views/AnswerBankView';
 import { PipelineView } from './views/PipelineView';
@@ -28,7 +29,7 @@ import { SavedJobsView } from './views/SavedJobsView';
 import { SettingsView } from './views/SettingsView';
 import { SaveBar } from './views/SaveBar';
 
-import { profileService, ProfileMeta, DEFAULT_PROFILE_ID } from '../services/profileService';
+import { profileService, ProfileMeta, DEFAULT_PROFILE_ID, getCertificatesStorageKey } from '../services/profileService';
 import { ProfilesView } from './views/ProfilesView';
 import { resumeService } from '../services/resumeService';
 import { projectService } from '../services/projectService';
@@ -74,6 +75,7 @@ type SectionId =
   | 'skills'
   | 'proj'
   | 'certs'
+  | 'achievements'
   | 'vault'
   | 'answers'
   | 'pipeline'
@@ -120,6 +122,7 @@ export const Options: React.FC = () => {
   const [resumeList, setResumeList] = useState<ResumeRecord[]>([]);
   const [projectList, setProjectList] = useState<ProjectRecord[]>([]);
   const [certificateList, setCertificateList] = useState<CertificateRecord[]>([]);
+  const [achievementsList, setAchievementsList] = useState<string[]>([]);
   const [answerList, setAnswerList] = useState<SavedAnswer[]>([]);
   const [applicationList, setApplicationList] = useState<ApplicationRecord[]>([]);
   const [savedJobList, setSavedJobList] = useState<SavedJobRecord[]>([]);
@@ -159,6 +162,8 @@ export const Options: React.FC = () => {
         return projectList.length === 0;
       case 'certs':
         return certificateList.length === 0;
+      case 'achievements':
+        return achievementsList.length === 0;
       case 'vault':
         return resumeList.length === 0;
       default:
@@ -280,14 +285,16 @@ export const Options: React.FC = () => {
       setSavedJobList(savedJobs);
       setSettings(setts);
 
-      // Load certificates from local storage
+      // Load certificates & achievements from local storage
+      const certKey = getCertificatesStorageKey(activeId);
       if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-        chrome.storage.local.get(['applymate_certificates'], (res) => {
+        chrome.storage.local.get([certKey, 'applymate_achievements'], (res) => {
           if (chrome.runtime?.lastError) return;
-          setCertificateList(Array.isArray(res?.applymate_certificates) ? res.applymate_certificates : []);
+          setCertificateList(Array.isArray(res?.[certKey]) ? res[certKey] : []);
+          setAchievementsList(Array.isArray(res?.applymate_achievements) ? res.applymate_achievements : []);
         });
       } else {
-        const saved = localStorage.getItem('applymate_certificates');
+        const saved = localStorage.getItem(certKey);
         if (saved) {
           try {
             const parsed = JSON.parse(saved);
@@ -298,15 +305,45 @@ export const Options: React.FC = () => {
         } else {
           setCertificateList([]);
         }
+        const savedAch = localStorage.getItem('applymate_achievements');
+        if (savedAch) {
+          try {
+            const parsedAch = JSON.parse(savedAch);
+            setAchievementsList(Array.isArray(parsedAch) ? parsedAch : []);
+          } catch {
+            setAchievementsList([]);
+          }
+        } else {
+          setAchievementsList([]);
+        }
       }
 
       if (p.personal.phone) {
         const parsedPhone = splitPhoneNumber(p.personal.phone);
         setPhoneCountryCode(parsedPhone.code);
         setPhoneNumberOnly(parsedPhone.number);
+      } else {
+        setPhoneCountryCode('+91');
+        setPhoneNumberOnly('');
       }
+      setPhoneError('');
     } catch (err) {
       console.warn('Failed to load options data:', err);
+    }
+  };
+
+  const persistCertificates = async (nextCerts: CertificateRecord[], profileId: string = activeProfileId) => {
+    const certKey = getCertificatesStorageKey(profileId);
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+      await new Promise<void>((resolve) =>
+        chrome.storage.local.set({ [certKey]: nextCerts }, () => resolve())
+      );
+    } else {
+      try {
+        localStorage.setItem(certKey, JSON.stringify(nextCerts));
+      } catch {
+        // ignore
+      }
     }
   };
 
@@ -366,8 +403,8 @@ export const Options: React.FC = () => {
         branch: pickVal(edu.branch, existing?.branch),
         startYear: pickVal(edu.startYear, existing?.startYear),
         graduationYear: pickVal(edu.graduationYear, existing?.graduationYear),
-        cgpa: pickVal(edu.cgpa, existing?.cgpa),
-        percentage: pickVal(edu.percentage, existing?.percentage),
+        cgpa: edu.cgpa ? pickVal(edu.cgpa) : edu.percentage ? '' : pickVal(undefined, existing?.cgpa),
+        percentage: edu.percentage ? pickVal(edu.percentage) : edu.cgpa ? '' : pickVal(undefined, existing?.percentage),
         board: pickVal(edu.board, existing?.board),
         rollNo: pickVal(edu.rollNo, existing?.rollNo),
       };
@@ -791,6 +828,7 @@ export const Options: React.FC = () => {
             {renderNavButton('skills', 'Skills')}
             {renderNavButton('proj', 'Projects')}
             {renderNavButton('certs', 'Certificates')}
+            {renderNavButton('achievements', 'Achievements')}
 
             {/* Documents - Distinct color (Request #9) */}
             <h3 style={{ color: 'var(--cat-docs)', display: 'flex', alignItems: 'center', gap: '5px' }}>
@@ -1097,24 +1135,27 @@ export const Options: React.FC = () => {
                         if (data.certificates && data.certificates.length > 0) {
                           const nextCerts = [...certificateList, ...data.certificates];
                           setCertificateList(nextCerts);
+                          await persistCertificates(nextCerts);
+                        }
+                        if (data.achievements && data.achievements.length > 0) {
+                          const nextAch = Array.from(new Set([...achievementsList, ...data.achievements]));
+                          setAchievementsList(nextAch);
                           if (typeof chrome !== 'undefined' && chrome.storage?.local) {
                             await new Promise<void>((resolve) =>
-                              chrome.storage.local.set({ applymate_certificates: nextCerts }, () => resolve())
+                              chrome.storage.local.set({ applymate_achievements: nextAch }, () => resolve())
                             );
                           } else {
                             try {
-                              localStorage.setItem('applymate_certificates', JSON.stringify(nextCerts));
+                              localStorage.setItem('applymate_achievements', JSON.stringify(nextAch));
                             } catch {
                               // ignore
                             }
                           }
-                        }
-                        if (data.achievements && data.achievements.length > 0) {
                           const nowIso = new Date().toISOString();
                           await answerService.saveAnswer({
                             id: `ans-achievements-${activeProfileId}`,
                             question: 'Key Achievements & Honors',
-                            answer: data.achievements.map((a) => `• ${a}`).join('\n'),
+                            answer: nextAch.map((a) => `• ${a}`).join('\n'),
                             category: 'Other',
                             tags: ['achievements', 'honors', 'awards', 'accomplishments'],
                             createdAt: nowIso,
@@ -1251,15 +1292,7 @@ export const Options: React.FC = () => {
                 onSave={async (record) => {
                   setCertificateList((prev) => {
                     const updated = prev.filter((c) => c.id !== record.id).concat(record);
-                    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-                      chrome.storage.local.set({ applymate_certificates: updated });
-                    } else {
-                      try {
-                        localStorage.setItem('applymate_certificates', JSON.stringify(updated));
-                      } catch {
-                        // ignore
-                      }
-                    }
+                    void persistCertificates(updated);
                     return updated;
                   });
                   showToast('Certificate saved');
@@ -1267,18 +1300,41 @@ export const Options: React.FC = () => {
                 onDelete={async (id) => {
                   setCertificateList((prev) => {
                     const updated = prev.filter((c) => c.id !== id);
-                    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-                      chrome.storage.local.set({ applymate_certificates: updated });
-                    } else {
-                      try {
-                        localStorage.setItem('applymate_certificates', JSON.stringify(updated));
-                      } catch {
-                        // ignore
-                      }
-                    }
+                    void persistCertificates(updated);
                     return updated;
                   });
                   showToast('Certificate removed');
+                }}
+              />
+            )}
+
+            {activeSection === 'achievements' && (
+              <AchievementsView
+                achievements={achievementsList}
+                onSaveAll={async (nextAch) => {
+                  setAchievementsList(nextAch);
+                  if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+                    await new Promise<void>((resolve) =>
+                      chrome.storage.local.set({ applymate_achievements: nextAch }, () => resolve())
+                    );
+                  } else {
+                    try {
+                      localStorage.setItem('applymate_achievements', JSON.stringify(nextAch));
+                    } catch {
+                      // ignore
+                    }
+                  }
+                  const nowIso = new Date().toISOString();
+                  await answerService.saveAnswer({
+                    id: `ans-achievements-${activeProfileId}`,
+                    question: 'Key Achievements & Honors',
+                    answer: nextAch.map((a) => `• ${a}`).join('\n'),
+                    category: 'Other',
+                    tags: ['achievements', 'honors', 'awards', 'accomplishments'],
+                    createdAt: nowIso,
+                    updatedAt: nowIso,
+                  });
+                  showToast('Achievements saved');
                 }}
               />
             )}
@@ -1336,17 +1392,7 @@ export const Options: React.FC = () => {
                     if (data.certificates && data.certificates.length > 0) {
                       const nextCerts = [...certificateList, ...data.certificates];
                       setCertificateList(nextCerts);
-                      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-                        await new Promise<void>((resolve) =>
-                          chrome.storage.local.set({ applymate_certificates: nextCerts }, () => resolve())
-                        );
-                      } else {
-                        try {
-                          localStorage.setItem('applymate_certificates', JSON.stringify(nextCerts));
-                        } catch {
-                          // ignore
-                        }
-                      }
+                      await persistCertificates(nextCerts);
                     }
                     if (data.achievements && data.achievements.length > 0) {
                       const nowIso = new Date().toISOString();

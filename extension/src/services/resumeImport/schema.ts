@@ -349,6 +349,14 @@ export const LinksBase = z.object({
   portfolioUrl: url,
   leetcodeUrl: url,
   codeforcesUrl: url,
+  codechefUrl: url,
+  hackerrankUrl: url,
+  gfgUrl: url,
+  mediumUrl: url,
+  xUrl: url,
+  kaggleUrl: url,
+  behanceUrl: url,
+  dribbbleUrl: url,
 });
 
 export const OtherLinkBase = z.object({ label: line(60), url });
@@ -477,6 +485,15 @@ const LINK_SLOTS = [
   ['githubUrl', 'github.com'],
   ['leetcodeUrl', 'leetcode.com'],
   ['codeforcesUrl', 'codeforces.com'],
+  ['codechefUrl', 'codechef.com'],
+  ['hackerrankUrl', 'hackerrank.com'],
+  ['gfgUrl', 'geeksforgeeks.org'],
+  ['mediumUrl', 'medium.com'],
+  ['xUrl', 'x.com'],
+  ['xUrl', 'twitter.com'],
+  ['kaggleUrl', 'kaggle.com'],
+  ['behanceUrl', 'behance.net'],
+  ['dribbbleUrl', 'dribbble.com'],
 ] as const;
 
 const hostOf = (u: string) => {
@@ -502,7 +519,21 @@ function routeLinks(
       .map(([k, u]) => ({ source: k, label: k.replace(/Url$/, ''), url: u })),
     ...other.filter((o) => o.url).map((o) => ({ source: 'other', label: o.label, url: o.url })),
   ];
-  const out = { linkedInUrl: '', githubUrl: '', portfolioUrl: '', leetcodeUrl: '', codeforcesUrl: '' };
+  const out = {
+    linkedInUrl: '',
+    githubUrl: '',
+    portfolioUrl: '',
+    leetcodeUrl: '',
+    codeforcesUrl: '',
+    codechefUrl: '',
+    hackerrankUrl: '',
+    gfgUrl: '',
+    mediumUrl: '',
+    xUrl: '',
+    kaggleUrl: '',
+    behanceUrl: '',
+    dribbbleUrl: '',
+  };
   const rest: { label: string; url: string }[] = [];
   const seen = new Set<string>();
 
@@ -601,7 +632,21 @@ export const RESUME_IMPORT_TEMPLATE = {
   schemaVersion: CURRENT_SCHEMA_VERSION,
   personal: { fullName: '', firstName: '', lastName: '', email: '', phone: '' },
   address: { city: '', state: '', country: '', postalCode: '' },
-  links: { linkedInUrl: '', githubUrl: '', portfolioUrl: '', leetcodeUrl: '', codeforcesUrl: '' },
+  links: {
+    linkedInUrl: '',
+    githubUrl: '',
+    portfolioUrl: '',
+    leetcodeUrl: '',
+    codeforcesUrl: '',
+    codechefUrl: '',
+    hackerrankUrl: '',
+    gfgUrl: '',
+    mediumUrl: '',
+    xUrl: '',
+    kaggleUrl: '',
+    behanceUrl: '',
+    dribbbleUrl: '',
+  },
   otherLinks: [{ label: '', url: '' }],
   education: [
     {

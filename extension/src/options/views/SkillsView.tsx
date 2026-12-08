@@ -17,6 +17,16 @@ export interface SkillsViewProps {
 
 const CATEGORY_COLORS = ['#DDF0FF', '#EAEBD9', '#D5F5E6', '#FFE9A8', '#FFE3DA'];
 
+const SKILL_CATEGORY_ORDER: { key: SkillCategory; label: string }[] = [
+  { key: 'languages', label: 'Languages' },
+  { key: 'frameworks', label: 'Frameworks & Libraries' },
+  { key: 'databases', label: 'Databases' },
+  { key: 'cloud', label: 'Cloud & DevOps' },
+  { key: 'developerTools', label: 'Developer Tools' },
+  { key: 'ai', label: 'AI / ML' },
+  { key: 'other', label: 'Other & Core' },
+];
+
 // Comprehensive, alphabetically sorted Tech Skills (A-Z)
 const TECH_SKILLS = [
   'Agile', 'Android', 'Angular', 'Ansible', 'AWS', 'Azure', 'C', 'C#', 'C++',
@@ -50,6 +60,7 @@ export const SkillsView: React.FC<SkillsViewProps> = ({
   onRemoveSkill,
 }) => {
   const [customSkill, setCustomSkill] = useState('');
+  const [customCategory, setCustomCategory] = useState<SkillCategory>('other');
   const [filterQuery, setFilterQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'all' | 'tech' | 'non-tech'>('all');
 
@@ -57,9 +68,24 @@ export const SkillsView: React.FC<SkillsViewProps> = ({
     e.preventDefault();
     const trimmed = customSkill.trim();
     if (!trimmed) return;
-    await onAddSkill(trimmed, 'other');
+    await onAddSkill(trimmed, customCategory);
     setCustomSkill('');
   };
+
+  const groupedSkills = useMemo(() => {
+    const groups = new Map<SkillCategory, SkillItem[]>();
+    for (const { key } of SKILL_CATEGORY_ORDER) {
+      groups.set(key, []);
+    }
+    for (const sk of skillsList) {
+      const cat: SkillCategory = groups.has(sk.category) ? sk.category : 'other';
+      groups.get(cat)!.push(sk);
+    }
+    return SKILL_CATEGORY_ORDER.filter((g) => (groups.get(g.key)?.length || 0) > 0).map((g) => ({
+      ...g,
+      items: groups.get(g.key)!,
+    }));
+  }, [skillsList]);
 
   const existingNames = useMemo(
     () => new Set(skillsList.map((s) => s.name.toLowerCase())),
@@ -90,43 +116,65 @@ export const SkillsView: React.FC<SkillsViewProps> = ({
           Autofills technical questions, job tags, and skills inputs across portals.
         </p>
 
-        {/* Existing skill tags */}
-        <div className="row" id="tags" style={{ minHeight: '44px', marginBottom: '20px' }}>
+        {/* Existing skill tags grouped by category */}
+        <div id="tags" style={{ minHeight: '44px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {skillsList.length === 0 ? (
             <p className="hint">No skills saved yet. Pick from the suggestions below or add your own.</p>
           ) : (
-            skillsList.map((skill, index) => {
-              const bg = CATEGORY_COLORS[index % CATEGORY_COLORS.length];
+            groupedSkills.map((group, gIdx) => {
+              const bg = CATEGORY_COLORS[gIdx % CATEGORY_COLORS.length];
               return (
-                <span
-                  key={skill.id}
-                  className="tag"
-                  style={{ background: bg, color: '#2B2340' }}
-                >
-                  {skill.name}
-                  <button
-                    type="button"
-                    aria-label={`Remove ${skill.name}`}
-                    onClick={() => onRemoveSkill(skill.id)}
-                  >
-                    ×
-                  </button>
-                </span>
+                <div key={group.key}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--muted)', marginBottom: '6px' }}>
+                    {group.label} ({group.items.length})
+                  </div>
+                  <div className="row" style={{ gap: '6px', flexWrap: 'wrap' }}>
+                    {group.items.map((skill) => (
+                      <span
+                        key={skill.id}
+                        className="tag"
+                        style={{ background: bg, color: '#2B2340' }}
+                      >
+                        {skill.name}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${skill.name}`}
+                          onClick={() => onRemoveSkill(skill.id)}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
               );
             })
           )}
         </div>
 
-        {/* Add custom skill input (No category required) */}
-        <form onSubmit={handleAddCustom} className="row" style={{ marginBottom: '20px' }}>
+        {/* Add custom skill input with category */}
+        <form onSubmit={handleAddCustom} className="row" style={{ marginBottom: '20px', gap: '8px', flexWrap: 'wrap' }}>
           <input
             className="in"
-            style={{ maxWidth: '320px' }}
+            style={{ maxWidth: '260px' }}
             placeholder="Type any skill and hit Enter..."
             aria-label="New skill name"
             value={customSkill}
             onChange={(e) => setCustomSkill(e.target.value)}
           />
+          <select
+            className="in"
+            style={{ maxWidth: '180px' }}
+            aria-label="Skill category"
+            value={customCategory}
+            onChange={(e) => setCustomCategory(e.target.value as SkillCategory)}
+          >
+            {SKILL_CATEGORY_ORDER.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </select>
           <button type="submit" className="btn sm">
             + Add Skill
           </button>

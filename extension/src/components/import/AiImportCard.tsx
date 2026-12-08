@@ -17,6 +17,7 @@ import {
 } from '../../prompts/resumeImportPrompt';
 import {
   isEmptyImport,
+  RESUME_IMPORT_TEMPLATE,
   ResumeImport,
   ResumeImportSchema,
   reviewFlags,
@@ -400,7 +401,7 @@ export const AiImportCard: React.FC<AiImportCardProps> = ({
         ...d,
         personal: selectedSections.personal ? d.personal : { fullName: '', firstName: '', lastName: '', email: '', phone: '' },
         address: selectedSections.personal ? d.address : { city: '', state: '', country: '', postalCode: '' },
-        links: selectedSections.personal ? d.links : { linkedInUrl: '', githubUrl: '', portfolioUrl: '', leetcodeUrl: '', codeforcesUrl: '' },
+        links: selectedSections.personal ? d.links : { ...RESUME_IMPORT_TEMPLATE.links },
         otherLinks: selectedSections.personal ? d.otherLinks : [],
         education: selectedSections.education ? d.education : [],
         experience: selectedSections.experience ? d.experience : [],

@@ -14,7 +14,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
-import { profileService } from '../services/profileService';
+import { profileService, getCertificatesStorageKey } from '../services/profileService';
 import { resumeService } from '../services/resumeService';
 import { applicationService } from '../services/applicationService';
 import { projectService } from '../services/projectService';
@@ -65,19 +65,21 @@ export const Popup: React.FC = () => {
           answerService.getAnswers(),
         ]);
 
+        const activeId = await profileService.getActiveProfileId();
+        const certKey = getCertificatesStorageKey(activeId);
         let certCount = 0;
         if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
           try {
-            const stored = await chrome.storage.local.get(['applymate_certificates']);
-            if (Array.isArray(stored?.applymate_certificates)) {
-              certCount = stored.applymate_certificates.length;
+            const stored = await chrome.storage.local.get([certKey]);
+            if (Array.isArray(stored?.[certKey])) {
+              certCount = stored[certKey].length;
             }
           } catch {
             // ignore
           }
         } else {
           try {
-            const stored = JSON.parse(localStorage.getItem('applymate_certificates') || '[]');
+            const stored = JSON.parse(localStorage.getItem(certKey) || '[]');
             if (Array.isArray(stored)) certCount = stored.length;
           } catch {
             // ignore

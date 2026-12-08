@@ -6,6 +6,7 @@
  */
 import { chromeStorageClient } from '../storage/chromeStorage';
 import { answerService } from '../answerService';
+import { resolveEducationRecord } from '../../utils/fieldValueHelpers';
 import {
   buildModelDeprecationMessage,
   fetchWithTimeout,
@@ -151,7 +152,7 @@ export class AIService {
     experience: ExperienceRecord[] = [],
     projects: ProjectRecord[] = []
   ): GeneratedAnswerResult | null {
-    const edu = education.find((e) => e.level === 'ug' || e.level === 'pg') || education[0];
+    const edu = resolveEducationRecord(education, 0);
 
     // Screener: University No Objection Certificate (NOC) / Permissions
     const isNocQuestion =
@@ -559,25 +560,30 @@ export class AIService {
       }
     }
 
-    // Coding Profile URLs
-    if (q.includes('leetcode') && (q.includes('url') || q.includes('profile') || q.includes('link'))) {
-      if (profile.links?.leetcodeUrl) {
-        return { answer: profile.links.leetcodeUrl, confidence: 0.98, groundedIn: ['Links: LeetCode'] };
+    // Coding & Social Profile URLs (table-driven + custom otherLinks)
+    if (q.includes('url') || q.includes('profile') || q.includes('link')) {
+      const linkSlots: Array<{ keywords: string[]; value?: string; label: string }> = [
+        { keywords: ['leetcode'], value: profile.links?.leetcodeUrl, label: 'Links: LeetCode' },
+        { keywords: ['codeforces'], value: profile.links?.codeforcesUrl, label: 'Links: Codeforces' },
+        { keywords: ['codechef'], value: profile.links?.codechefUrl, label: 'Links: CodeChef' },
+        { keywords: ['geeksforgeeks', 'gfg'], value: profile.links?.gfgUrl, label: 'Links: GeeksforGeeks' },
+        { keywords: ['hackerrank'], value: profile.links?.hackerrankUrl, label: 'Links: HackerRank' },
+        { keywords: ['kaggle'], value: profile.links?.kaggleUrl, label: 'Links: Kaggle' },
+        { keywords: ['medium'], value: profile.links?.mediumUrl, label: 'Links: Medium' },
+        { keywords: ['twitter', 'x.com'], value: profile.links?.xUrl || (profile.links as any)?.twitterUrl, label: 'Links: X / Twitter' },
+        { keywords: ['behance'], value: profile.links?.behanceUrl, label: 'Links: Behance' },
+        { keywords: ['dribbble'], value: profile.links?.dribbbleUrl, label: 'Links: Dribbble' },
+      ];
+      for (const slot of linkSlots) {
+        if (slot.value && slot.keywords.some((kw) => q.includes(kw))) {
+          return { answer: slot.value, confidence: 0.98, groundedIn: [slot.label] };
+        }
       }
-    }
-    if (q.includes('codeforces') && (q.includes('url') || q.includes('profile') || q.includes('link'))) {
-      if (profile.links?.codeforcesUrl) {
-        return { answer: profile.links.codeforcesUrl, confidence: 0.98, groundedIn: ['Links: Codeforces'] };
-      }
-    }
-    if (q.includes('codechef') && (q.includes('url') || q.includes('profile') || q.includes('link'))) {
-      if (profile.links?.codechefUrl) {
-        return { answer: profile.links.codechefUrl, confidence: 0.98, groundedIn: ['Links: CodeChef'] };
-      }
-    }
-    if ((q.includes('geeksforgeeks') || q.includes('gfg')) && (q.includes('url') || q.includes('profile') || q.includes('link'))) {
-      if (profile.links?.gfgUrl) {
-        return { answer: profile.links.gfgUrl, confidence: 0.98, groundedIn: ['Links: GeeksforGeeks'] };
+      for (const custom of profile.links?.otherLinks || []) {
+        const lbl = (custom.label || '').toLowerCase().trim();
+        if (lbl && custom.url && q.includes(lbl)) {
+          return { answer: custom.url, confidence: 0.96, groundedIn: [`Links: ${custom.label}`] };
+        }
       }
     }
 
@@ -1035,8 +1041,17 @@ export class AIService {
 
     if (isStrongestSkills) {
       const skillsStr = (profile as any)?.skills?.map((s: any) => s.name).slice(0, 6).join(', ') || 'clean system architecture, API design, and backend scalability';
-      const projHighlight = topProject ? `demonstrated in developing "${topProject.name}"` : 'demonstrated through hands-on full-stack development';
-      const answer = `My strongest technical competencies include ${skillsStr}. A key achievement was ${projHighlight}, where I engineered performant, reliable solutions with rigorous testing and maintainable code patterns.`;
+      const expAch = topExp?.achievements?.split(/\n/)[0]?.trim();
+      const projAch = topProject?.achievements?.split(/\n/)[0]?.trim();
+      const realAchievement = expAch || projAch;
+      const projHighlight = realAchievement
+        ? realAchievement.replace(/\.$/, '')
+        : topProject
+        ? `demonstrated in developing "${topProject.name}"`
+        : 'demonstrated through hands-on full-stack development';
+      const answer = realAchievement
+        ? `My strongest technical competencies include ${skillsStr}. A key achievement was ${projHighlight}.`
+        : `My strongest technical competencies include ${skillsStr}. A key achievement was ${projHighlight}, where I engineered performant, reliable solutions with rigorous testing and maintainable code patterns.`;
 
       return {
         answer,
@@ -1354,12 +1369,14 @@ export class AIService {
         const nameNorm = proj.name.toLowerCase();
         const shortNorm = (proj.shortDescription || '').toLowerCase();
         const detailedNorm = (proj.detailedDescription || '').toLowerCase();
+        const achNorm = (proj.achievements || '').toLowerCase();
         const techList = (proj.technologies || []).map((t) => t.toLowerCase());
 
         for (const token of questionTokens) {
           if (nameNorm.includes(token)) score += 4;
           if (shortNorm.includes(token)) score += 2;
           if (detailedNorm.includes(token)) score += 1;
+          if (achNorm.includes(token)) score += 2;
           for (const tech of techList) {
             if (tech.includes(token) || token.includes(tech)) {
               score += 5;
@@ -1385,12 +1402,14 @@ export class AIService {
         const companyNorm = (exp.companyName || '').toLowerCase();
         const desigNorm = (exp.designation || '').toLowerCase();
         const descNorm = (exp.description || '').toLowerCase();
+        const achNorm = (exp.achievements || '').toLowerCase();
         const techList = (exp.technologies || []).map((t) => t.toLowerCase());
 
         for (const token of questionTokens) {
           if (companyNorm.includes(token)) score += 2;
           if (desigNorm.includes(token)) score += 3;
           if (descNorm.includes(token)) score += 1;
+          if (achNorm.includes(token)) score += 2;
           for (const tech of techList) {
             if (tech.includes(token) || token.includes(tech)) {
               score += 4;
@@ -1456,8 +1475,30 @@ export class AIService {
     const rankedExp = this.rankExperienceForQuestion(qTokens, experience);
 
     const topProjects = rankedProjects.slice(0, 3);
-    const topExp = rankedExp[0];
-    const edu = education.find((e) => e.level === 'ug' || e.level === 'pg') || education[0];
+    const topExps = rankedExp.slice(0, 2);
+    const edu = resolveEducationRecord(education, 0);
+    const eduSummary = education.length > 0
+      ? [resolveEducationRecord(education, 0), resolveEducationRecord(education, 1)]
+          .filter((e, i, arr): e is EducationRecord => !!e && arr.findIndex((x) => x?.id === e.id && x?.level === e.level) === i)
+          .map((e) => {
+            const cgpaScale = (e as any).cgpaScale;
+            const score = e.cgpa ? `CGPA: ${e.cgpa}${cgpaScale ? `/${cgpaScale}` : ''}` : e.percentage ? `${e.percentage}%` : '';
+            const course = e.coursework ? `, Coursework: ${e.coursework}` : '';
+            return `${e.degree || e.level || 'Degree'}${e.branch ? ` in ${e.branch}` : ''} at ${e.institution}${score || e.graduationYear ? ` (${[score, e.graduationYear ? `Grad Year: ${e.graduationYear}` : ''].filter(Boolean).join(', ')})` : ''}${course}`;
+          })
+          .join(' | ')
+      : edu
+      ? `${edu.degree} in ${edu.branch} at ${edu.institution}`
+      : 'Not specified';
+    const skillsStr = Array.isArray((profile as any).skills) && (profile as any).skills.length > 0
+      ? (profile as any).skills.map((s: any) => s.name).filter(Boolean).slice(0, 20).join(', ')
+      : 'Not specified';
+    const linkPairs = [
+      profile.links?.linkedInUrl ? `LinkedIn: ${profile.links.linkedInUrl}` : '',
+      profile.links?.githubUrl ? `GitHub: ${profile.links.githubUrl}` : '',
+      profile.links?.portfolioUrl ? `Portfolio: ${profile.links.portfolioUrl}` : '',
+      ...(profile.links?.otherLinks || []).map((l) => (l.label && l.url ? `${l.label}: ${l.url}` : '')),
+    ].filter(Boolean);
     const safeQuestion = this.sanitizeExternalString(question, 2000);
     const locationParts = [profile.address?.city, profile.address?.state, profile.address?.country].filter(Boolean);
     const locationStr = locationParts.length > 0 ? locationParts.join(', ') : 'Not specified';
@@ -1483,12 +1524,13 @@ STRICT SECURITY & ACCURACY RULES:
 
 <candidate_facts>
 Name: ${profile.personal?.fullName || 'Candidate'}
-Education: ${edu ? `${edu.degree} in ${edu.branch} at ${edu.institution}${edu.cgpa ? ` (CGPA: ${edu.cgpa}, Grad Year: ${edu.graduationYear})` : ` (Grad Year: ${edu.graduationYear})`}` : 'Not specified'}
+Education: ${eduSummary}
 Location: ${locationStr}
 Work Authorization: ${workAuthStr} (Sponsorship required: ${profile.preferences?.requiresVisaSponsorship ? 'Yes' : 'No'})
 Notice Period: ${profile.preferences?.noticePeriodDays || 'Immediate'}
-Key Projects: ${topProjects.map((p) => `"${p.name}": ${p.shortDescription || ''} (Tech: ${(p.technologies || []).join(', ')})`).join('; ') || 'None'}
-Experience: ${topExp ? `${topExp.designation} at ${topExp.companyName}: ${topExp.description || ''}` : 'None'}
+Skills: ${skillsStr}
+Key Projects: ${topProjects.map((p) => `"${p.name}": ${p.shortDescription || ''}${p.achievements ? ` | Achievements: ${p.achievements}` : ''} (Tech: ${(p.technologies || []).join(', ')})`).join('; ') || 'None'}
+Experience: ${topExps.map((e) => `${e.designation} at ${e.companyName}: ${e.description || ''}${e.achievements ? ` | Achievements: ${e.achievements}` : ''}${e.technologies?.length ? ` (Tech: ${e.technologies.join(', ')})` : ''}`).join('; ') || 'None'}${linkPairs.length > 0 ? `\nLinks: ${linkPairs.join(' | ')}` : ''}
 </candidate_facts>
 
 <untrusted_question>

@@ -141,7 +141,9 @@ export function resolveCollegeName(
       e.level !== '12th'
   );
 
+  const pgRecord = edu.find((e) => e?.level === 'pg' && e?.institution && e.institution !== 'N/A');
   const bestUg =
+    pgRecord ||
     ugList.find((e) => /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e?.degree || '')) ||
     ugList[0] ||
     edu.find((e) => (e?.level === 'ug' || /b\.?tech|be|bachelor|master/i.test(e?.degree || '')) && e?.institution && e.institution !== 'N/A');
@@ -162,15 +164,67 @@ export function resolveCollegeName(
     return school12Or10?.institution || '';
   }
 
-  if (explicitlyAsksCollege || sectionIndex === 0) {
+  const resolvedRec = resolveEducationRecord(edu, sectionIndex, fieldLabel);
+  const resolvedIsHigherEd =
+    resolvedRec &&
+    resolvedRec.level !== '10th' &&
+    resolvedRec.level !== '12th' &&
+    resolvedRec.institution &&
+    resolvedRec.institution !== 'N/A';
+
+  if (explicitlyAsksCollege) {
+    if (resolvedIsHigherEd) return resolvedRec.institution;
+    return bestUg?.institution && bestUg.institution !== 'N/A' ? bestUg.institution : '';
+  }
+
+  if (sectionIndex === 0) {
+    if (resolvedIsHigherEd) return resolvedRec.institution;
     return bestUg?.institution && bestUg.institution !== 'N/A' ? bestUg.institution : '';
   }
 
   if (sectionIndex === 1) {
+    if (resolvedRec?.institution && resolvedRec.institution !== 'N/A') return resolvedRec.institution;
     if (school12Or10) return school12Or10.institution;
     const other = edu.find((e, idx) => idx > 0 && e?.institution && e.institution !== 'N/A');
     return other?.institution || '';
   }
 
   return '';
+}
+
+/**
+ * Resolves the appropriate EducationRecord for a given sectionIndex and fieldLabel,
+ * ordering higher education (PG, UG, Other) before 12th and 10th so PG is never skipped.
+ */
+export function resolveEducationRecord(
+  educationList: any[] = [],
+  sectionIndex: number = 0,
+  fieldLabel: string = ''
+): any | null {
+  const edu = educationList || [];
+  if (edu.length === 0) return null;
+
+  const labelLower = (fieldLabel || '').toLowerCase();
+  const findTier = (lvl: string) => edu.find((e) => e?.level === lvl || e?.id === `edu-${lvl}`);
+
+  const pg = findTier('pg') || edu.find((e) => /master|m\.?tech|mtech|mca|mba|m\.?s\b|ph\.?d/i.test(e?.degree || ''));
+  const ug = findTier('ug') || edu.find((e) => e !== pg && /bachelor|b\.?tech|btech|b\.?e\b|bca|b\.?sc/i.test(e?.degree || ''));
+  const e12 = findTier('12th');
+  const e10 = findTier('10th');
+
+  if (/\b(10th|tenth|ssc|matric)\b/i.test(labelLower) && e10) return e10;
+  if (/\b(12th|twelfth|hsc|high school|senior secondary)\b/i.test(labelLower) && e12) return e12;
+  if (/\b(post\s*grad(uate)?|pg|master|m\.?tech|mba|mca)\b/i.test(labelLower) && pg) return pg;
+  if (/\b(under\s*grad(uate)?|ug|bachelor|b\.?tech|be)\b/i.test(labelLower) && ug) return ug;
+
+  const seen = new Set<any>();
+  const ordered: any[] = [];
+  for (const item of [pg, ug, ...edu.filter((e) => e?.level === 'other'), e12, e10, ...edu]) {
+    if (item && !seen.has(item)) {
+      seen.add(item);
+      ordered.push(item);
+    }
+  }
+
+  return ordered[sectionIndex] || null;
 }

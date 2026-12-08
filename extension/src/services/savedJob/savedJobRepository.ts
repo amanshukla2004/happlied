@@ -12,6 +12,7 @@
 import { indexedDBClient, STORES } from '../storage/indexedDB';
 import { SavedJobRecord } from '../../types/savedJob';
 import { JobExtractorService } from './jobExtractorService';
+import { escapeCsvCell } from '../../utils/csvExport';
 
 export interface ISavedJobRepository {
   getAll(): Promise<SavedJobRecord[]>;
@@ -178,6 +179,40 @@ export class SavedJobRepository implements ISavedJobRepository {
   async getRecent(limit = 5): Promise<SavedJobRecord[]> {
     const all = await this.getAll();
     return all.slice(0, limit);
+  }
+
+  exportToCSV(jobs: SavedJobRecord[]): string {
+    const headers = [
+      'Title',
+      'Company',
+      'Type',
+      'Status',
+      'Deadline',
+      'Apply Email',
+      'Apply Phone',
+      'Required Subject',
+      'Form Link',
+      'Summary',
+      'Created At',
+    ];
+    const rows = jobs.map((job) => [
+      escapeCsvCell(job.jobTitle),
+      escapeCsvCell(job.company),
+      escapeCsvCell(job.type),
+      escapeCsvCell(job.status),
+      escapeCsvCell(job.deadline),
+      escapeCsvCell(job.applyEmail),
+      escapeCsvCell(job.applyPhone),
+      escapeCsvCell(job.requiredSubject),
+      escapeCsvCell(job.formLink),
+      escapeCsvCell(job.summary),
+      escapeCsvCell(job.createdAt),
+    ]);
+    return [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+  }
+
+  exportToJSON(jobs: SavedJobRecord[]): string {
+    return JSON.stringify(jobs, null, 2);
   }
 }
 

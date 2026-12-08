@@ -3,6 +3,7 @@ import {
   resolveTotalExperienceYears,
   resolveCompanyName,
   resolveCollegeName,
+  resolveEducationRecord,
 } from '../src/utils/fieldValueHelpers';
 
 describe('fieldValueHelpers', () => {
@@ -100,6 +101,27 @@ describe('fieldValueHelpers', () => {
 
     it('still returns 12th school at sectionIndex 1 for generic/school second education fields', () => {
       expect(resolveCollegeName(edu, 1, 'High School / 12th Institution')).toBe('Delhi Public School');
+    });
+  });
+
+  describe('resolveEducationRecord (PG + UG + 12th + 10th ordering)', () => {
+    const edu = [
+      { level: '10th', institution: 'DPS', degree: '', graduationYear: '2004' },
+      { level: '12th', institution: 'DPS', degree: '', graduationYear: '2006' },
+      { level: 'ug', institution: 'NIT', degree: 'B.Tech', graduationYear: '2010', cgpa: '8.7' },
+      { level: 'pg', institution: 'IIT', degree: 'M.Tech', graduationYear: '2012', cgpa: '9.1' },
+    ];
+
+    it('orders PG first, UG second, 12th third, 10th fourth without skipping PG', () => {
+      expect(resolveEducationRecord(edu, 0)?.degree).toBe('M.Tech');
+      expect(resolveEducationRecord(edu, 1)?.degree).toBe('B.Tech');
+      expect(resolveEducationRecord(edu, 2)?.level).toBe('12th');
+      expect(resolveEducationRecord(edu, 3)?.level).toBe('10th');
+    });
+
+    it('respects explicit UG or PG labels regardless of sectionIndex', () => {
+      expect(resolveEducationRecord(edu, 0, 'Undergraduate Degree')?.degree).toBe('B.Tech');
+      expect(resolveEducationRecord(edu, 1, 'Postgraduate Degree')?.degree).toBe('M.Tech');
     });
   });
 });

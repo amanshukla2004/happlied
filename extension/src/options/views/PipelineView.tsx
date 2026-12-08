@@ -11,6 +11,7 @@ import { ApplicationRecord, ApplicationStatus } from '../../types/profile';
 import { SavedJobRecord } from '../../types/savedJob';
 import { applicationService } from '../../services/applicationService';
 import { safeOpenExternalUrl, safeCopyToClipboard } from '../../utils/security';
+import { downloadTextFile } from '../../utils/csvExport';
 import {
   Search,
   Plus,
@@ -258,15 +259,11 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
 
   const handleExportCSV = () => {
     const csvContent = applicationService.exportToCSV(applications);
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `happlied_applications_${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadTextFile(
+      csvContent,
+      `happlied_applications_${new Date().toISOString().split('T')[0]}.csv`,
+      'text/csv;charset=utf-8;'
+    );
   };
 
   const formatDisplayDate = (dateStr: string) => {

@@ -32,6 +32,8 @@ export const ExperienceView: React.FC<ExperienceViewProps> = ({
   const [endDate, setEndDate] = useState('');
   const [currentlyWorking, setCurrentlyWorking] = useState(false);
   const [description, setDescription] = useState('');
+  const [technologiesText, setTechnologiesText] = useState('');
+  const [achievements, setAchievements] = useState('');
 
   const openAdd = () => {
     setEditingItem(null);
@@ -41,6 +43,8 @@ export const ExperienceView: React.FC<ExperienceViewProps> = ({
     setEndDate('');
     setCurrentlyWorking(false);
     setDescription('');
+    setTechnologiesText('');
+    setAchievements('');
     setFormError('');
     setModalOpen(true);
   };
@@ -53,6 +57,8 @@ export const ExperienceView: React.FC<ExperienceViewProps> = ({
     setEndDate(exp.endDate || '');
     setCurrentlyWorking(Boolean(exp.currentlyWorking || (!exp.endDate && exp.startDate)));
     setDescription(exp.description || '');
+    setTechnologiesText((exp.technologies || []).join(', '));
+    setAchievements(exp.achievements || '');
     setFormError('');
     setModalOpen(true);
   };
@@ -73,7 +79,11 @@ export const ExperienceView: React.FC<ExperienceViewProps> = ({
       endDate: currentlyWorking ? undefined : endDate.trim(),
       currentlyWorking,
       description: description.trim(),
-      technologies: editingItem?.technologies || [],
+      achievements: achievements.trim() || undefined,
+      technologies: technologiesText
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean),
     };
 
     await onSave(record);
@@ -105,9 +115,23 @@ export const ExperienceView: React.FC<ExperienceViewProps> = ({
                   </Pill>
                 )}
               </div>
+              {exp.technologies && exp.technologies.length > 0 && (
+                <div className="row" style={{ margin: '8px 0', gap: '6px', flexWrap: 'wrap' }}>
+                  {exp.technologies.map((tech) => (
+                    <Pill key={tech} variant="a">
+                      {tech}
+                    </Pill>
+                  ))}
+                </div>
+              )}
               {exp.description && (
-                <p style={{ fontSize: '14px', color: 'var(--muted)', margin: '8px 0' }}>
+                <p style={{ fontSize: '14px', color: 'var(--muted)', margin: '8px 0', whiteSpace: 'pre-line' }}>
                   {exp.description}
+                </p>
+              )}
+              {exp.achievements && (
+                <p style={{ fontSize: '13px', color: 'var(--text)', margin: '6px 0', whiteSpace: 'pre-line' }}>
+                  <strong>🏆 Achievements:</strong> {exp.achievements}
                 </p>
               )}
               <div className="row" style={{ marginTop: '12px' }}>
@@ -191,6 +215,16 @@ export const ExperienceView: React.FC<ExperienceViewProps> = ({
               </label>
             </div>
             <div>
+              <label className="f" htmlFor="exp-tech">Technologies (comma separated)</label>
+              <input
+                className="in"
+                id="exp-tech"
+                placeholder="Java, Spring Boot, Kafka, PostgreSQL"
+                value={technologiesText}
+                onChange={(e) => setTechnologiesText(e.target.value)}
+              />
+            </div>
+            <div>
               <label className="f" htmlFor="exp-desc">Responsibilities / Highlights</label>
               <textarea
                 className="in"
@@ -198,6 +232,17 @@ export const ExperienceView: React.FC<ExperienceViewProps> = ({
                 rows={3}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="f" htmlFor="exp-ach">Achievements & Impact</label>
+              <textarea
+                className="in"
+                id="exp-ach"
+                rows={2}
+                placeholder="e.g. Reduced p99 latency by 40%"
+                value={achievements}
+                onChange={(e) => setAchievements(e.target.value)}
               />
             </div>
             {formError && <p className="hint err" role="alert">{formError}</p>}

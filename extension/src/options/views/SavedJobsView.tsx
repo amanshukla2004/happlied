@@ -9,6 +9,8 @@ import { Button } from '../../components/ui/Button';
 import { SavedJobRecord, SavedJobStatus } from '../../types/savedJob';
 import { SavedJobDetailModal } from './SavedJobDetailModal';
 import { safeOpenExternalUrl, safeCopyToClipboard } from '../../utils/security';
+import { savedJobRepository } from '../../services/savedJob/savedJobRepository';
+import { downloadTextFile } from '../../utils/csvExport';
 import {
   BookmarkPlus,
   Search,
@@ -19,6 +21,7 @@ import {
   Eye,
   Sparkles,
   Phone,
+  Download,
 } from 'lucide-react';
 
 export interface SavedJobsViewProps {
@@ -181,6 +184,35 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
     }
   };
 
+  const getJobsToExport = (): SavedJobRecord[] => {
+    if (selectedIds.size > 0) {
+      return savedJobs.filter((j) => selectedIds.has(j.id));
+    }
+    return filteredJobs;
+  };
+
+  const handleExportCSV = () => {
+    const jobs = getJobsToExport();
+    if (jobs.length === 0) return;
+    const csv = savedJobRepository.exportToCSV(jobs);
+    downloadTextFile(
+      csv,
+      `happlied_saved_jobs_${new Date().toISOString().split('T')[0]}.csv`,
+      'text/csv;charset=utf-8;'
+    );
+  };
+
+  const handleExportJSON = () => {
+    const jobs = getJobsToExport();
+    if (jobs.length === 0) return;
+    const json = savedJobRepository.exportToJSON(jobs);
+    downloadTextFile(
+      json,
+      `happlied_saved_jobs_${new Date().toISOString().split('T')[0]}.json`,
+      'application/json;charset=utf-8;'
+    );
+  };
+
   const totalCount = savedJobs.length;
   const toApplyCount = savedJobs.filter((j) => j.status === 'to-apply').length;
   const appliedCount = savedJobs.filter((j) => j.status === 'applied').length;
@@ -221,26 +253,51 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
           </p>
         </div>
 
-        <button
-          onClick={() => setShowQuickSave(!showQuickSave)}
-          style={{
-            background: '#4C4541',
-            color: '#FCF0DA',
-            border: 'none',
-            borderRadius: '10px',
-            padding: '8px 16px',
-            fontSize: '13px',
-            fontWeight: 700,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-            cursor: 'pointer',
-            boxShadow: '0 2px 6px rgba(76, 69, 65, 0.15)',
-          }}
-        >
-          <BookmarkPlus size={16} />
-          <span>{showQuickSave ? 'Close Box' : 'Quick Save Job'}</span>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          {filteredJobs.length > 0 && (
+            <Button variant="soft" size="sm" onClick={toggleSelectAll}>
+              <span>{allFilteredSelected ? 'Deselect All' : `Select All (${filteredJobs.length})`}</span>
+            </Button>
+          )}
+          <Button
+            variant="soft"
+            size="sm"
+            onClick={handleExportCSV}
+            disabled={getJobsToExport().length === 0}
+          >
+            <Download size={14} style={{ marginRight: '5px' }} />
+            <span>{selectedIds.size > 0 ? `Export CSV (${selectedIds.size})` : 'Export CSV'}</span>
+          </Button>
+          <Button
+            variant="soft"
+            size="sm"
+            onClick={handleExportJSON}
+            disabled={getJobsToExport().length === 0}
+          >
+            <Download size={14} style={{ marginRight: '5px' }} />
+            <span>{selectedIds.size > 0 ? `Export JSON (${selectedIds.size})` : 'Export JSON'}</span>
+          </Button>
+          <button
+            onClick={() => setShowQuickSave(!showQuickSave)}
+            style={{
+              background: '#4C4541',
+              color: '#FCF0DA',
+              border: 'none',
+              borderRadius: '10px',
+              padding: '8px 16px',
+              fontSize: '13px',
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer',
+              boxShadow: '0 2px 6px rgba(76, 69, 65, 0.15)',
+            }}
+          >
+            <BookmarkPlus size={16} />
+            <span>{showQuickSave ? 'Close Box' : 'Quick Save Job'}</span>
+          </button>
+        </div>
       </div>
 
       {/* Inline Quick Save Form */}
@@ -429,7 +486,25 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
               {selectedIds.size} of {filteredJobs.length} saved job{selectedIds.size > 1 ? 's' : ''} selected
             </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {!allFilteredSelected && (
+              <button
+                type="button"
+                onClick={toggleSelectAll}
+                style={{
+                  background: 'transparent',
+                  border: '1px solid var(--border)',
+                  borderRadius: '8px',
+                  padding: '6px 12px',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  color: 'var(--text)',
+                }}
+              >
+                Select All ({filteredJobs.length})
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}

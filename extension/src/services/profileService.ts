@@ -21,6 +21,12 @@ import {
 
 export const DEFAULT_PROFILE_ID = 'default-profile';
 
+/** Returns the storage key for profile-scoped certificates, preserving the legacy key for the default profile. */
+export const getCertificatesStorageKey = (profileId?: string): string =>
+  !profileId || profileId === DEFAULT_PROFILE_ID
+    ? 'applymate_certificates'
+    : `applymate_certificates:${profileId}`;
+
 const INITIAL_PROFILE: UserProfile = {
   id: DEFAULT_PROFILE_ID,
   personal: {
@@ -185,6 +191,25 @@ export class ProfileService {
       for (const p of projs.filter(belongsToSrc)) {
         await indexedDBClient.put(STORES.PROJECTS, { ...p, id: `${id}:${p.id}`, profileId: id });
       }
+
+      const srcCertKey = getCertificatesStorageKey(duplicateFromId);
+      const dstCertKey = getCertificatesStorageKey(id);
+      const storage = getStorageLocal();
+      if (storage) {
+        await new Promise<void>((resolve) => {
+          storage.get([srcCertKey], (res) => {
+            const certs = res?.[srcCertKey];
+            if (Array.isArray(certs) && certs.length > 0) {
+              storage.set({ [dstCertKey]: certs }, () => resolve());
+            } else {
+              resolve();
+            }
+          });
+        });
+      } else if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(srcCertKey);
+        if (raw) localStorage.setItem(dstCertKey, raw);
+      }
     }
 
     return meta;
@@ -214,6 +239,14 @@ export class ProfileService {
     for (const x of exps) if ((x.profileId || DEFAULT_PROFILE_ID) === id) await indexedDBClient.delete(STORES.EXPERIENCE, x.id);
     for (const s of skills) if ((s.profileId || DEFAULT_PROFILE_ID) === id) await indexedDBClient.delete(STORES.SKILLS, s.id);
     for (const p of projs) if ((p.profileId || DEFAULT_PROFILE_ID) === id) await indexedDBClient.delete(STORES.PROJECTS, p.id);
+
+    const certKey = getCertificatesStorageKey(id);
+    const storage = getStorageLocal();
+    if (storage) {
+      await new Promise<void>((resolve) => storage.remove([certKey], () => resolve()));
+    } else if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(certKey);
+    }
 
     const active = await this.getActiveProfileId();
     if (active === id) {

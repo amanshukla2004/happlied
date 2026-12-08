@@ -119,7 +119,8 @@ describe('personal and links', () => {
     expect(r.links.linkedInUrl).toBe('');
     expect(r.links.leetcodeUrl).toBe('https://leetcode.com/u/abc');
     expect(r.links.githubUrl).toBe('https://github.com/abc');
-    expect(r.otherLinks).toEqual([{ label: 'CodeChef', url: 'https://www.codechef.com/users/abc' }]);
+    expect(r.links.codechefUrl).toBe('https://www.codechef.com/users/abc');
+    expect(r.otherLinks).toEqual([]);
   });
 });
 
@@ -218,5 +219,28 @@ describe('skills', () => {
     expect(r.education[2]).toEqual(
       expect.objectContaining({ level: '10th', board: 'CBSE', graduationYear: '2020', percentage: '92.83' }),
     );
+  });
+
+  it('routes CodeChef, HackerRank, GFG, Medium, X, and Kaggle from otherLinks into typed links', () => {
+    const r = parse({
+      otherLinks: [
+        { label: 'CodeChef', url: 'https://www.codechef.com/users/rohan_m' },
+        { label: 'HackerRank', url: 'https://www.hackerrank.com/rohan_dev' },
+        { label: 'GFG', url: 'https://auth.geeksforgeeks.org/user/rohan_dev' },
+        { label: 'Medium', url: 'https://medium.com/@rohan_dev' },
+        { label: 'X', url: 'https://x.com/rohan_dev' },
+        { label: 'Kaggle', url: 'https://www.kaggle.com/rohan_dev' },
+        { label: 'Google Scholar', url: 'https://scholar.google.com/citations?user=abc' },
+      ],
+    });
+    expect(r.links.codechefUrl).toBe('https://www.codechef.com/users/rohan_m');
+    expect(r.links.hackerrankUrl).toBe('https://www.hackerrank.com/rohan_dev');
+    expect(r.links.gfgUrl).toBe('https://auth.geeksforgeeks.org/user/rohan_dev');
+    expect(r.links.mediumUrl).toBe('https://medium.com/@rohan_dev');
+    expect(r.links.xUrl).toBe('https://x.com/rohan_dev');
+    expect(r.links.kaggleUrl).toBe('https://www.kaggle.com/rohan_dev');
+    expect(r.otherLinks).toEqual([
+      { label: 'Google Scholar', url: 'https://scholar.google.com/citations?user=abc' },
+    ]);
   });
 });

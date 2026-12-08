@@ -93,6 +93,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [shortDescription, setShortDescription] = useState('');
+  const [achievements, setAchievements] = useState('');
 
   const openAdd = () => {
     setEditingItem(null);
@@ -103,6 +104,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
     setStartDate('');
     setEndDate('');
     setShortDescription('');
+    setAchievements('');
     setFormError('');
     setModalOpen(true);
   };
@@ -116,6 +118,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
     setStartDate(proj.startDate || '');
     setEndDate(proj.endDate || '');
     setShortDescription(getProjectDescription(proj));
+    setAchievements(proj.achievements || '');
     setFormError('');
     setModalOpen(true);
   };
@@ -146,6 +149,7 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
       endDate: endDate.trim(),
       shortDescription: firstBullet,
       detailedDescription: descTrimmed,
+      achievements: achievements.trim() || undefined,
     };
 
     await onSave(record);
@@ -235,6 +239,27 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
                     {bullets[0]}
                   </p>
                 ) : null}
+
+                {proj.achievements && proj.achievements.trim() && (
+                  <div
+                    style={{
+                      margin: '6px 0 12px 0',
+                      padding: '8px 10px',
+                      borderRadius: '8px',
+                      background: 'var(--hover)',
+                      border: '1px solid var(--border)',
+                      fontSize: '12.5px',
+                      color: 'var(--text)',
+                    }}
+                  >
+                    <strong style={{ display: 'block', marginBottom: '4px', fontSize: '12px' }}>🏆 Achievements</strong>
+                    <ul style={{ margin: 0, paddingLeft: '16px', color: 'var(--muted)', lineHeight: 1.45 }}>
+                      {extractBulletPoints(proj.achievements).map((a, i) => (
+                        <li key={i}>{a}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 <div className="row" style={{ marginTop: 'auto', paddingTop: '8px' }}>
                   <Button variant="soft" size="sm" onClick={() => openEdit(proj)}>
@@ -340,6 +365,17 @@ export const ProjectsView: React.FC<ProjectsViewProps> = ({
               <span className="hint" style={{ fontSize: '11px', display: 'block', marginTop: '4px' }}>
                 Tip: Add multiple bullet points separated by newlines or •
               </span>
+            </div>
+            <div>
+              <label className="f" htmlFor="pr-ach">Achievements & Impact</label>
+              <textarea
+                className="in"
+                id="pr-ach"
+                rows={3}
+                placeholder="e.g. Reached 1.2K GitHub stars, Reduced latency by 40%..."
+                value={achievements}
+                onChange={(e) => setAchievements(e.target.value)}
+              />
             </div>
             {formError && <p className="hint err" role="alert">{formError}</p>}
           </div>

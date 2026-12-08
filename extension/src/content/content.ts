@@ -20,6 +20,7 @@ import {
   resolveTotalExperienceYears,
   resolveCompanyName,
   resolveCollegeName,
+  resolveEducationRecord,
 } from '../utils/fieldValueHelpers';
 
 // Safe wrapper to send messages to background/runtime without uncaught promise rejections
@@ -1123,74 +1124,41 @@ function resolveCanonicalValue(
       return resolveCollegeName(edu, sectionIndex, fieldLabel);
     }
     case 'DEGREE': {
-      const ugList = edu?.filter((e: any) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other') && e.degree && e.degree !== 'N/A' && e.level !== '10th' && e.level !== '12th') || [];
-      const bestUg = ugList.find((e: any) => /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e.degree || '')) || ugList[0] || edu?.find((e: any) => e.level === 'ug') || edu?.[0];
-      if (sectionIndex === 0) {
-        return bestUg?.degree && bestUg.degree !== 'N/A' ? bestUg.degree : '';
-      }
-      if (sectionIndex === 1) {
-        const sec = edu?.find((e: any) => e.level === '12th' && e.degree && e.degree !== 'N/A');
-        if (sec) return sec.degree;
-        const other = edu?.find((e: any, idx: number) => idx > 0 && e.degree && e.degree !== 'N/A');
-        return other?.degree || (sec ? 'High School Diploma' : '');
-      }
-      return '';
+      const rec = resolveEducationRecord(edu, sectionIndex, fieldLabel);
+      if (!rec) return '';
+      if (rec.degree && rec.degree !== 'N/A') return rec.degree;
+      return rec.level === '12th' ? 'High School Diploma' : '';
     }
     case 'BRANCH': {
-      const ugList = edu?.filter((e: any) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other') && e.branch && e.branch !== 'N/A' && e.level !== '10th' && e.level !== '12th') || [];
-      const bestUg = ugList.find((e: any) => /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e.degree || '')) || ugList[0] || edu?.find((e: any) => e.level === 'ug') || edu?.[0];
-      if (sectionIndex === 0) {
-        return bestUg?.fieldOfStudy || (bestUg?.branch && bestUg.branch !== 'N/A' && bestUg.branch !== 'General' ? bestUg.branch : '');
-      }
-      if (sectionIndex === 1) {
-        const sec = edu?.find((e: any) => e.level === '12th');
-        return sec?.fieldOfStudy || (sec?.branch && sec.branch !== 'N/A' && sec.branch !== 'General' ? sec.branch : '');
-      }
-      return '';
+      const rec = resolveEducationRecord(edu, sectionIndex, fieldLabel);
+      if (!rec) return '';
+      return rec?.fieldOfStudy || (rec?.branch && rec.branch !== 'N/A' && rec.branch !== 'General' ? rec.branch : '');
     }
     case 'CGPA': {
-      const ugList = edu?.filter((e: any) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other') && (e.cgpa || e.percentage) && e.level !== '10th' && e.level !== '12th') || [];
-      const bestUg = ugList.find((e: any) => /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e.degree || '')) || ugList[0] || edu?.find((e: any) => e.level === 'ug') || edu?.[0];
-      if (sectionIndex === 0) {
-        return bestUg?.gpa || (bestUg?.cgpa && bestUg.cgpa !== 'N/A' ? bestUg.cgpa : bestUg?.percentage && bestUg.percentage !== 'N/A' ? bestUg.percentage : '');
-      }
-      if (sectionIndex === 1) {
-        const sec = edu?.find((e: any) => e.level === '12th');
-        return sec?.percentage || sec?.cgpa || '';
-      }
-      return '';
+      const rec = resolveEducationRecord(edu, sectionIndex, fieldLabel);
+      if (!rec) return '';
+      return rec?.gpa || (rec?.cgpa && rec.cgpa !== 'N/A' ? rec.cgpa : rec?.percentage && rec.percentage !== 'N/A' ? rec.percentage : '');
     }
     case 'GRADUATION_YEAR': {
-      const ugList = edu?.filter((e: any) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other') && e.graduationYear && e.level !== '10th' && e.level !== '12th') || [];
-      const bestUg = ugList.find((e: any) => /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e.degree || '')) || ugList[0] || edu?.find((e: any) => e.level === 'ug') || edu?.[0];
-      if (sectionIndex === 0) {
-        return bestUg?.endDate || (bestUg?.graduationYear && bestUg.graduationYear !== 'N/A' ? bestUg.graduationYear.toString() : '');
-      }
-      if (sectionIndex === 1) {
-        const sec = edu?.find((e: any) => e.level === '12th');
-        return sec?.graduationYear ? sec.graduationYear.toString() : '';
-      }
-      return '';
+      const rec = resolveEducationRecord(edu, sectionIndex, fieldLabel);
+      if (!rec) return '';
+      return rec?.endDate || (rec?.graduationYear && rec.graduationYear !== 'N/A' ? rec.graduationYear.toString() : '');
     }
     case 'START_MONTH': {
-      const targetEdu = sectionIndex > 0 ? edu?.[sectionIndex] : edu?.[0];
-      return targetEdu?.startMonth || '';
+      const rec = resolveEducationRecord(edu, sectionIndex, fieldLabel);
+      return rec?.startMonth || '';
     }
     case 'START_YEAR': {
-      const ugList = edu?.filter((e: any) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other') && e.startYear && e.level !== '10th' && e.level !== '12th') || [];
-      const bestUg = ugList.find((e: any) => /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e.degree || '')) || ugList[0] || edu?.find((e: any) => e.level === 'ug') || edu?.[0];
-      const targetEdu = sectionIndex === 0 ? bestUg : (edu?.find((e: any) => e.level === '12th') || edu?.[sectionIndex]);
-      return targetEdu?.startYear && targetEdu.startYear !== 'N/A' ? targetEdu.startYear.toString() : '';
+      const rec = resolveEducationRecord(edu, sectionIndex, fieldLabel);
+      return rec?.startYear && rec.startYear !== 'N/A' ? rec.startYear.toString() : '';
     }
     case 'END_MONTH': {
-      const targetEdu = sectionIndex > 0 ? edu?.[sectionIndex] : edu?.[0];
-      return targetEdu?.endMonth || '';
+      const rec = resolveEducationRecord(edu, sectionIndex, fieldLabel);
+      return rec?.endMonth || '';
     }
     case 'END_YEAR': {
-      const ugList = edu?.filter((e: any) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other') && e.graduationYear && e.level !== '10th' && e.level !== '12th') || [];
-      const bestUg = ugList.find((e: any) => /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e.degree || '')) || ugList[0] || edu?.find((e: any) => e.level === 'ug') || edu?.[0];
-      const targetEdu = sectionIndex === 0 ? bestUg : (edu?.find((e: any) => e.level === '12th') || edu?.[sectionIndex]);
-      return targetEdu?.graduationYear && targetEdu.graduationYear !== 'N/A' ? targetEdu.graduationYear.toString() : '';
+      const rec = resolveEducationRecord(edu, sectionIndex, fieldLabel);
+      return rec?.graduationYear && rec.graduationYear !== 'N/A' ? rec.graduationYear.toString() : '';
     }
     case 'CLASS_10_PERCENTAGE': {
       const e10 = edu?.find((e: any) => e.level === '10th');

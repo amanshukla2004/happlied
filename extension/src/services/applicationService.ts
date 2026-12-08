@@ -6,6 +6,7 @@
  */
 import { indexedDBClient, STORES } from './storage/indexedDB';
 import { ApplicationRecord, ApplicationStatus } from '../types/profile';
+import { escapeCsvCell } from '../utils/csvExport';
 
 export interface ApplicationStats {
   total: number;
@@ -218,23 +219,16 @@ export class ApplicationService {
     return 'Company Portal';
   }
 
-  private escapeCsvCell(val?: string | null): string {
-    const str = String(val ?? '');
-    // Neutralize CSV formula injection (CWE-1236)
-    const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-    return `"${safe.replace(/"/g, '""')}"`;
-  }
-
   exportToCSV(applications: ApplicationRecord[]): string {
     const headers = ['Company', 'Job Title', 'Platform', 'Status', 'Application Date', 'Job URL', 'Notes'];
     const rows = applications.map((app) => [
-      this.escapeCsvCell(app.companyName),
-      this.escapeCsvCell(app.jobTitle),
-      this.escapeCsvCell(app.platform || this.detectPlatformFromUrl(app.jobUrl) || 'Direct'),
-      this.escapeCsvCell(app.status),
-      this.escapeCsvCell(app.applicationDate),
-      this.escapeCsvCell(app.jobUrl),
-      this.escapeCsvCell(app.notes),
+      escapeCsvCell(app.companyName),
+      escapeCsvCell(app.jobTitle),
+      escapeCsvCell(app.platform || this.detectPlatformFromUrl(app.jobUrl) || 'Direct'),
+      escapeCsvCell(app.status),
+      escapeCsvCell(app.applicationDate),
+      escapeCsvCell(app.jobUrl),
+      escapeCsvCell(app.notes),
     ]);
     return [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
   }

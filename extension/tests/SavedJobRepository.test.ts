@@ -139,4 +139,71 @@ describe('SavedJobRepository', () => {
     const rawAfter = await indexedDBClient.getAll('saved_jobs');
     expect(rawAfter.length).toBe(1);
   });
+
+  it('exports saved jobs to CSV with RFC 4180 quoting and CWE-1236 formula injection defense', () => {
+    const jobs: SavedJobRecord[] = [
+      {
+        id: 'exp-1',
+        type: 'form',
+        jobTitle: '=CMD("calc")',
+        company: 'Acme, "Corp"',
+        applyEmail: null,
+        applyPhone: null,
+        requiredSubject: null,
+        requiredInstructions: null,
+        formLink: 'https://example.com/apply',
+        formQuestions: [],
+        deadline: '2026-12-31',
+        summary: '+SUM(A1:A2)',
+        jobDescription: null,
+        rawText: 'raw',
+        status: 'to-apply',
+        extractionStatus: 'success',
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+      },
+    ];
+
+    const csv = savedJobRepository.exportToCSV(jobs);
+    const lines = csv.split('\r\n');
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toBe(
+      'Title,Company,Type,Status,Deadline,Apply Email,Apply Phone,Required Subject,Form Link,Summary,Created At'
+    );
+    expect(lines[1]).toContain(`"'=CMD(""calc"")"`);
+    expect(lines[1]).toContain(`"Acme, ""Corp"""`);
+    expect(lines[1]).toContain(`"'+SUM(A1:A2)"`);
+    expect(lines[1]).toContain('"https://example.com/apply"');
+  });
+
+  it('exports saved jobs to formatted JSON', () => {
+    const jobs: SavedJobRecord[] = [
+      {
+        id: 'exp-json-1',
+        type: 'email',
+        jobTitle: 'Backend Intern',
+        company: 'Beta Labs',
+        applyEmail: 'jobs@betalabs.example',
+        applyPhone: null,
+        requiredSubject: 'Applying for Backend Intern',
+        requiredInstructions: null,
+        formLink: null,
+        formQuestions: [],
+        deadline: null,
+        summary: 'Node + Postgres role',
+        jobDescription: null,
+        rawText: 'Backend Intern at Beta Labs',
+        status: 'to-apply',
+        extractionStatus: 'success',
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+      },
+    ];
+
+    const json = savedJobRepository.exportToJSON(jobs);
+    const parsed = JSON.parse(json);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0].id).toBe('exp-json-1');
+    expect(parsed[0].company).toBe('Beta Labs');
+  });
 });

@@ -208,7 +208,7 @@ describe('AiImportCard & AI Chat Import Flow', () => {
     expect(exportedJson.personal.lastName).toBe('Sharma');
     expect(exportedJson.address.city).toBe('Bengaluru');
     expect(exportedJson.links.leetcodeUrl).toBe('https://leetcode.com/u/priya');
-    expect(exportedJson.links.otherLinks[0].label).toBe('Kaggle');
+    expect(exportedJson.links.kaggleUrl).toBe('https://kaggle.com/priya');
     expect(exportedJson.education[0].institution).toBe('NIT Surathkal');
     expect(exportedJson.education[0].coursework).toBe('OS, DBMS');
     expect(exportedJson.experience[0].companyName).toBe('Razorpay');
