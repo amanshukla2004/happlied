@@ -5,3 +5,11 @@
  * Assumptions/risks: Standard Vite client types declaration.
  */
 /// <reference types="vite/client" />
+
+interface ImportMetaEnv {
+  readonly VITE_SUPPORT_FORM_URL?: string;
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

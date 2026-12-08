@@ -5,10 +5,11 @@
  * Assumptions/risks: Broadcasts PROFILE_UPDATED on profile switch, which messageRouter.ts and SidePanel.tsx do not explicitly handle; maintains local React copies of profile records synced via loadAllData().
  */
 import React, { useState, useEffect } from 'react';
-import { Sun, Moon, HelpCircle, Zap, Sparkles, ShieldCheck } from 'lucide-react';
+import { Sun, Moon, HelpCircle, Zap, Sparkles, ShieldCheck, MessageSquarePlus } from 'lucide-react';
 import { Modal } from '../components/ui/Modal';
 import { Toast } from '../components/ui/Toast';
 import { useTheme } from '../hooks/useTheme';
+import { getSupportFormUrl } from '../utils/supportForm';
 
 import { OverviewView } from './views/OverviewView';
 import { PersonalView } from './views/PersonalView';
@@ -1579,7 +1580,7 @@ export const Options: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '10px', borderTop: '1px solid var(--border)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', paddingTop: '10px', borderTop: '1px solid var(--border)' }}>
               <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
                 Need help? Email:{' '}
                 <a
@@ -1589,22 +1590,51 @@ export const Options: React.FC = () => {
                   security.blogwho@gmail.com
                 </a>
               </span>
-              <button
-                type="button"
-                onClick={() => setIsSupportOpen(false)}
-                style={{
-                  background: 'var(--theme)',
-                  color: '#FFFFFF',
-                  border: 'none',
-                  borderRadius: '4px',
-                  padding: '7px 20px',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
-                Close
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                {(() => {
+                  const supportFormUrl = getSupportFormUrl();
+                  if (!supportFormUrl) return null;
+                  return (
+                    <a
+                      href={supportFormUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        background: 'var(--hover)',
+                        color: 'var(--text)',
+                        border: '1px solid var(--border)',
+                        borderRadius: '4px',
+                        padding: '7px 14px',
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        textDecoration: 'none',
+                      }}
+                    >
+                      <MessageSquarePlus size={14} color="var(--theme)" />
+                      <span>Feedback / Report Bug</span>
+                    </a>
+                  );
+                })()}
+                <button
+                  type="button"
+                  onClick={() => setIsSupportOpen(false)}
+                  style={{
+                    background: 'var(--theme)',
+                    color: '#FFFFFF',
+                    border: 'none',
+                    borderRadius: '4px',
+                    padding: '7px 20px',
+                    fontSize: '13px',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </Modal>
