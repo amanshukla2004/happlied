@@ -206,7 +206,7 @@ describe('skills', () => {
   it('preserves 10th and 12th education records with board and percentage even when institution and degree are empty', () => {
     const r = parse({
       education: [
-        { level: 'ug', institution: 'Example Institute', degree: 'B.Tech', graduationYear: '2027', cgpa: '8.56' },
+        { level: 'ug', institution: 'Example Institute of Technology', degree: 'B.Tech', graduationYear: '2027', cgpa: '8.56' },
         { level: '12th', institution: '', degree: '', board: 'CBSE', graduationYear: '2022', percentage: '94.67' },
         { level: '10th', institution: '', degree: '', board: 'CBSE', graduationYear: '2020', percentage: '92.83' },
       ],

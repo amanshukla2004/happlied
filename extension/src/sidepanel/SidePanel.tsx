@@ -396,7 +396,7 @@ export const SidePanel: React.FC = () => {
       canonicalCounters[cField] = occurrenceIndex + 1;
 
       if (f.canonicalField && activeProfile) {
-        val = resolveProfileValue(f.canonicalField, activeProfile, activeEdu, occurrenceIndex, f.label || f.ariaLabel || f.placeholder || '');
+        val = resolveProfileValue(f.canonicalField, activeProfile, activeEdu, occurrenceIndex, f.label || f.ariaLabel || f.placeholder || '', activeExp);
       }
 
       // Intelligent Degree option mapper
@@ -663,7 +663,8 @@ export const SidePanel: React.FC = () => {
     p: UserProfile | null = profile,
     edu: EducationRecord[] = educationList,
     sectionIndex: number = 0,
-    fieldLabel: string = ''
+    fieldLabel: string = '',
+    exp: ExperienceRecord[] = experienceList
   ): string => {
     if (!p) return '';
     switch (canonical) {
@@ -837,21 +838,21 @@ export const SidePanel: React.FC = () => {
         return ug?.rollNo || '';
       }
       case 'JOB_TITLE':
-        return experienceList[sectionIndex]?.designation || '';
+        return exp[sectionIndex]?.designation || '';
       case 'COMPANY_NAME':
-        return resolveCompanyName(p, experienceList, sectionIndex, fieldLabel);
+        return resolveCompanyName(p, exp, sectionIndex, fieldLabel);
       case 'JOB_LOCATION':
-        return (experienceList[sectionIndex] as any)?.location || p.address.city || '';
+        return (exp[sectionIndex] as any)?.location || p.address.city || '';
       case 'JOB_START_DATE':
-        return formatDateMMYYYY(experienceList[sectionIndex]?.startDate || '');
+        return formatDateMMYYYY(exp[sectionIndex]?.startDate || '');
       case 'JOB_END_DATE':
-        return experienceList[sectionIndex]?.currentlyWorking ? '' : formatDateMMYYYY(experienceList[sectionIndex]?.endDate || '');
+        return exp[sectionIndex]?.currentlyWorking ? '' : formatDateMMYYYY(exp[sectionIndex]?.endDate || '');
       case 'ROLE_DESCRIPTION':
-        return experienceList[sectionIndex]?.description || experienceList[sectionIndex]?.responsibilities || '';
+        return exp[sectionIndex]?.description || exp[sectionIndex]?.responsibilities || '';
       case 'CURRENTLY_WORKING':
-        return experienceList[sectionIndex]?.currentlyWorking ? 'true' : 'false';
+        return exp[sectionIndex]?.currentlyWorking ? 'true' : 'false';
       case 'EXPERIENCE':
-        return resolveTotalExperienceYears(p, experienceList);
+        return resolveTotalExperienceYears(p, exp);
       case 'NOTICE_PERIOD':
         return p.preferences.noticePeriodDays || '';
       case 'EXPECTED_CTC':

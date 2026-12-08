@@ -6,27 +6,27 @@ describe('Contextual RAG & Intelligent ATS Question Answering', () => {
   const mockProfile: UserProfile = {
     id: 'test-profile',
     personal: {
-      firstName: 'Aman',
-      lastName: 'Shukla',
-      fullName: 'Aman Shukla',
+      firstName: 'Alex',
+      lastName: 'Mercer',
+      fullName: 'Alex Mercer',
       email: 'alex.mercer@example.com',
       phone: '+91 9876543210',
     },
     address: {
       addressLine1: '123 Tech Park',
-      city: 'Noida',
-      state: 'Uttar Pradesh',
+      city: 'Bengaluru',
+      state: 'Karnataka',
       country: 'India',
       postalCode: '560001',
     },
     links: {
-      linkedInUrl: 'https://linkedin.com/in/amanshukla',
-      githubUrl: 'https://github.com/amanshukla',
+      linkedInUrl: 'https://linkedin.com/in/alexmercer',
+      githubUrl: 'https://github.com/alexmercer',
     },
     preferences: {
       preferredTitles: ['Software Engineer', 'Full Stack Developer'],
       employmentType: ['Full-time', 'Internship'],
-      preferredLocations: ['Noida', 'Bengaluru'],
+      preferredLocations: ['Bengaluru', 'Hyderabad'],
       workModel: 'Flexible',
       willingToRelocate: true,
       workAuthorizationStatus: 'Authorized to work',
@@ -259,7 +259,7 @@ describe('Contextual RAG & Intelligent ATS Question Answering', () => {
       mockExperience,
       mockEducation
     );
-    expect(aboutRes.answer).toContain("Hello! I'm Aman Shukla");
+    expect(aboutRes.answer).toContain("Hello! I'm Alex Mercer");
     expect(aboutRes.confidence).toBeGreaterThanOrEqual(0.90);
   });
 

@@ -73,20 +73,20 @@ Tools: Git, REST APIs, GraphQL, Linux
 
   it('correctly extracts projects and links from structured modern resumes', () => {
     const modernResume = `
-Aman Shukla
+Alex Mercer
 Full-Stack Developer | Java, Spring Boot, React & Agentic AI
 +91-9876543210 | alex.mercer@example.com | LinkedIn | GitHub
 
 EDUCATION
-Example Institute of Technology Noida, India
+Example Institute of Technology Pune, India
 B.Tech, Computer Science (AI & ML) — CGPA: 8.56/10.0 2023 – 2027
 
 PROJECTS
-Roomly — Hotel Booking Platform | Spring Boot, PostgreSQL | GitHub | Demo Feb 2026 – Mar 2026
+StayFlow — Hotel Booking Platform | Spring Boot, PostgreSQL | GitHub | Demo Feb 2026 – Mar 2026
 • Achieved a 99% reduction in transaction errors by eliminating inventory double-booking conflicts through row-level pessimistic locking in PostgreSQL.
 • Coordinated secure payment workflows by integrating the Stripe SDK and webhook event handling.
 
-BLOGWHO — AI Blogging Platform | Spring Boot, LangGraph | GitHub | Demo Jun 2026 – Jul 2026
+WriteFlow — AI Blogging Platform | Spring Boot, LangGraph | GitHub | Demo Jun 2026 – Jul 2026
 • Achieved strict role-scoped access control across 47 system-critical API endpoints using Spring Security.
 
 TECHNICAL SKILLS
@@ -95,25 +95,25 @@ Backend: Spring Boot, FastAPI, REST APIs, Microservices
 Databases: PostgreSQL, MySQL, Redis
 
 [EMBEDDED_LINKS]
-https://linkedin.com/in/amanshukla-dev
-https://github.com/amanshukla2004
-https://github.com/amanshukla2004/airBnbApp
-https://nox-hotelmanagement.vercel.app/
-https://github.com/amanshukla2004/Agentic_blog_generation_Saas
-https://blogwho.onrender.com/
+https://linkedin.com/in/alexmercer-dev
+https://github.com/alexmercer-dev
+https://github.com/alexmercer-dev/stayflow-app
+https://stayflow-demo.vercel.app/
+https://github.com/alexmercer-dev/writeflow-ai
+https://writeflow-demo.onrender.com/
 `;
 
     const parsed = ResumeParserService.parse(modernResume);
 
-    expect(parsed.personal.fullName).toBe('Aman Shukla');
-    expect(parsed.personal.firstName).toBe('Aman');
-    expect(parsed.personal.lastName).toBe('Shukla');
+    expect(parsed.personal.fullName).toBe('Alex Mercer');
+    expect(parsed.personal.firstName).toBe('Alex');
+    expect(parsed.personal.lastName).toBe('Mercer');
     expect(parsed.personal.email).toBe('alex.mercer@example.com');
     expect(parsed.personal.phone).toContain('9876543210');
-    expect(parsed.address.city).toBe('Noida');
+    expect(parsed.address.city).toBe('Pune');
     expect(parsed.address.country).toBe('India');
-    expect(parsed.links.linkedInUrl).toContain('linkedin.com/in/amanshukla-dev');
-    expect(parsed.links.githubUrl).toContain('github.com/amanshukla2004');
+    expect(parsed.links.linkedInUrl).toContain('linkedin.com/in/alexmercer-dev');
+    expect(parsed.links.githubUrl).toContain('github.com/alexmercer-dev');
 
     expect(parsed.education.length).toBeGreaterThan(0);
     expect(parsed.education[0].institution).toContain('Example Institute of Technology');
@@ -122,28 +122,28 @@ https://blogwho.onrender.com/
     expect(parsed.education[0].cgpa).toBe('8.56/10.0');
 
     expect(parsed.projects.length).toBe(2);
-    expect(parsed.projects[0].name).toBe('Roomly');
+    expect(parsed.projects[0].name).toBe('StayFlow');
     expect(parsed.projects[0].technologies).toContain('Spring Boot');
     expect(parsed.projects[0].technologies).toContain('PostgreSQL');
     expect(parsed.projects[0].technologies).toContain('Stripe SDK');
     expect(parsed.projects[0].startDate).toBe('Feb 2026');
     expect(parsed.projects[0].endDate).toBe('Mar 2026');
-    expect(parsed.projects[0].githubUrl).toContain('airBnbApp');
-    expect(parsed.projects[0].liveUrl).toContain('nox-hotelmanagement.vercel.app');
+    expect(parsed.projects[0].githubUrl).toContain('stayflow-app');
+    expect(parsed.projects[0].liveUrl).toContain('stayflow-demo.vercel.app');
     expect(parsed.projects[0].shortDescription).toContain('reduction in transaction errors');
     // Verify all bullet points are extracted into detailedDescription
     expect(parsed.projects[0].detailedDescription).toContain('reduction in transaction errors');
     expect(parsed.projects[0].detailedDescription).toContain('Coordinated secure payment workflows');
 
-    expect(parsed.projects[1].name).toBe('BLOGWHO');
+    expect(parsed.projects[1].name).toBe('WriteFlow');
     expect(parsed.projects[1].technologies).toContain('Spring Boot');
     expect(parsed.projects[1].technologies).toContain('LangGraph');
     expect(parsed.projects[1].technologies).toContain('Spring Security');
     expect(parsed.projects[1].technologies).toContain('REST APIs');
     expect(parsed.projects[1].startDate).toBe('Jun 2026');
     expect(parsed.projects[1].endDate).toBe('Jul 2026');
-    expect(parsed.projects[1].githubUrl).toContain('Agentic_blog_generation_Saas');
-    expect(parsed.projects[1].liveUrl).toContain('blogwho.onrender.com');
+    expect(parsed.projects[1].githubUrl).toContain('writeflow-ai');
+    expect(parsed.projects[1].liveUrl).toContain('writeflow-demo.onrender.com');
     expect(parsed.projects[1].detailedDescription).toContain('role-scoped access control');
 
     // Freshers without formal employment experience should not have false-positive experience records
@@ -152,12 +152,12 @@ https://blogwho.onrender.com/
 
   it('rejects candidate bio phrases and candidate name from becoming an Experience record', () => {
     const resumeWithBioUnderExp = `
-Aman Shukla
+Alex Mercer
 alex.mercer@example.com | +91 9876543210
 
 EXPERIENCE
-Aman Shukla with an academic background from Example Institute of Technology, I specialize in building reliable applications.
-Software Engineer | Aman Shukla
+Alex Mercer with an academic background from Example Institute of Technology, I specialize in building reliable applications.
+Software Engineer | Alex Mercer
 • Built web application features
 
 EDUCATION
@@ -165,8 +165,8 @@ Example Institute of Technology
 B.Tech
     `;
     const parsed = ResumeParserService.parse(resumeWithBioUnderExp);
-    // Company name should not match candidate name Aman Shukla or bio phrases
-    expect(parsed.experience.some((e) => e.companyName.toLowerCase().includes('aman shukla'))).toBe(false);
+    // Company name should not match candidate name Alex Mercer or bio phrases
+    expect(parsed.experience.some((e) => e.companyName.toLowerCase().includes('alex mercer'))).toBe(false);
   });
 });
 
@@ -208,10 +208,10 @@ Alex Mercer
 alex.mercer@gmail.com
 
 PROJECTS
-Roomly | Hotel Platform | Spring Boot, PostgreSQL | GitHub | Demo Feb 2026 - Mar 2026
+StayFlow | Hotel Platform | Spring Boot, PostgreSQL | GitHub | Demo Feb 2026 - Mar 2026
 • Achieved a 99% reduction in errors by eliminating double booking.
 • Built a strategy-pattern pricing engine.
-BLOGWHO | AI Blogging Platform | Spring Boot, LangGraph | GitHub | Demo Jun 2026 - Jul 2026
+WriteFlow | AI Blogging Platform | Spring Boot, LangGraph | GitHub | Demo Jun 2026 - Jul 2026
 • Created an end-to-end SEO content pipeline by engineering a 3-node LangGraph.
 • automating 100% of prompt chaining and external API orchestration. Graphite AI | Conversational Agent | FastAPI, Streamlit, LangGraph | GitHub | Demo Jun 2026 - Jul 2026
 • Collaborated on system architecture to design an autonomous LangGraph router.
@@ -219,8 +219,8 @@ BLOGWHO | AI Blogging Platform | Spring Boot, LangGraph | GitHub | Demo Jun 2026
 `;
     const parsed = ResumeParserService.parse(resumeWithEmbeddedProject);
     const names = parsed.projects.map((p) => p.name);
-    expect(names).toContain('Roomly');
-    expect(names).toContain('BLOGWHO');
+    expect(names).toContain('StayFlow');
+    expect(names).toContain('WriteFlow');
     expect(names).toContain('Graphite AI');
 
     const graphite = parsed.projects.find((p) => p.name === 'Graphite AI');
