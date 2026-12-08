@@ -548,7 +548,9 @@ function finalize(d: z.output<typeof ResumeImportObject>) {
     address: d.address,
     links,
     otherLinks,
-    education: d.education.filter((e) => e.institution || e.degree),
+    education: d.education.filter(
+      (e) => e.institution || e.degree || e.board || e.percentage || e.cgpa || e.graduationYear,
+    ),
     experience: d.experience.filter((x) => x.companyName || x.designation),
     projects: d.projects.filter((p) => p.name),
     skills,

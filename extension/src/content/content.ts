@@ -16,6 +16,11 @@ import { domScanner } from './domScanner';
 import { DANCING_SCRIPT_BASE64 } from './dancingScriptBase64';
 import { aiService } from '../services/ai/aiService';
 import { matchSubdivisionOption } from '../data/subdivisions';
+import {
+  resolveTotalExperienceYears,
+  resolveCompanyName,
+  resolveCollegeName,
+} from '../utils/fieldValueHelpers';
 
 // Safe wrapper to send messages to background/runtime without uncaught promise rejections
 function safeSendMessage(message: any, callback?: (response: any) => void): void {
@@ -614,7 +619,7 @@ async function executeAutofillFromProfile(passedProfileData?: {
       canonicalCounters[cField] = occurrenceIndex + 1;
 
       const sectionIndex = getFieldSectionIndex(f.id, occurrenceIndex);
-      let val = resolveCanonicalValue(f.canonicalField, profile, edu, exp, skills, sectionIndex, projects);
+      let val = resolveCanonicalValue(f.canonicalField, profile, edu, exp, skills, sectionIndex, projects, f.label || f.ariaLabel || f.placeholder || '');
 
       // Intelligent Degree option mapper
       if (f.canonicalField === 'DEGREE' && f.options && f.options.length > 0) {
@@ -1042,7 +1047,8 @@ function resolveCanonicalValue(
   exp: any[],
   skills: any[],
   sectionIndex: number = 0,
-  projects: any[] = []
+  projects: any[] = [],
+  fieldLabel: string = ''
 ): string {
   if (!profile || !canonical) return '';
   switch (canonical) {
@@ -1114,18 +1120,7 @@ function resolveCanonicalValue(
     case 'RESUME_URL':
       return profile.links?.resumeDriveUrl || (profile.links as any)?.resumeUrl || '';
     case 'COLLEGE': {
-      const ugList = edu?.filter((e: any) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other') && e.institution && e.institution !== 'N/A' && e.level !== '10th' && e.level !== '12th') || [];
-      const bestUg = ugList.find((e: any) => /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e.degree || '')) || ugList[0] || edu?.find((e: any) => e.level === 'ug') || edu?.[0];
-      if (sectionIndex === 0) {
-        return bestUg?.institution && bestUg.institution !== 'N/A' ? bestUg.institution : '';
-      }
-      if (sectionIndex === 1) {
-        const sec = edu?.find((e: any) => (e.level === '12th' || e.level === '10th') && e.institution && e.institution !== 'N/A');
-        if (sec) return sec.institution;
-        const other = edu?.find((e: any, idx: number) => idx > 0 && e.institution && e.institution !== 'N/A');
-        return other?.institution || '';
-      }
-      return '';
+      return resolveCollegeName(edu, sectionIndex, fieldLabel);
     }
     case 'DEGREE': {
       const ugList = edu?.filter((e: any) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other') && e.degree && e.degree !== 'N/A' && e.level !== '10th' && e.level !== '12th') || [];
@@ -1240,12 +1235,7 @@ function resolveCanonicalValue(
       return title;
     }
     case 'COMPANY_NAME': {
-      const item = exp?.[sectionIndex];
-      const comp = item?.companyName || '';
-      const fullName = (profile.personal?.fullName || `${profile.personal?.firstName || ''} ${profile.personal?.lastName || ''}`).trim().toLowerCase();
-      if (fullName && comp.toLowerCase() === fullName) return '';
-      if (/academic background|specialize in|building reliable/i.test(comp)) return '';
-      return comp;
+      return resolveCompanyName(profile, exp, sectionIndex, fieldLabel);
     }
     case 'JOB_LOCATION': {
       const item = exp?.[sectionIndex];
@@ -1274,9 +1264,7 @@ function resolveCanonicalValue(
       return desc;
     }
     case 'EXPERIENCE': {
-      const expYears = (profile.preferences as any)?.yearsOfExperience || (profile as any)?.yearsOfExperience;
-      if (expYears) return String(expYears);
-      return exp?.[0] ? `${exp[0].designation} at ${exp[0].companyName}` : '';
+      return resolveTotalExperienceYears(profile, exp);
     }
     case 'SKILLS':
       return skills?.map((s: any) => s.name).join(', ') || '';

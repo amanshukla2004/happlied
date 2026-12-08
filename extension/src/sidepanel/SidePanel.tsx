@@ -37,6 +37,11 @@ import { SavedJobRecord } from '../types/savedJob';
 import { aiService, JobAnalysisResult } from '../services/ai/aiService';
 import { matchSubdivisionOption } from '../data/subdivisions';
 import {
+  resolveTotalExperienceYears,
+  resolveCompanyName,
+  resolveCollegeName,
+} from '../utils/fieldValueHelpers';
+import {
   UserProfile,
   ResumeRecord,
   SavedAnswer,
@@ -391,7 +396,7 @@ export const SidePanel: React.FC = () => {
       canonicalCounters[cField] = occurrenceIndex + 1;
 
       if (f.canonicalField && activeProfile) {
-        val = resolveProfileValue(f.canonicalField, activeProfile, activeEdu, occurrenceIndex);
+        val = resolveProfileValue(f.canonicalField, activeProfile, activeEdu, occurrenceIndex, f.label || f.ariaLabel || f.placeholder || '');
       }
 
       // Intelligent Degree option mapper
@@ -657,7 +662,8 @@ export const SidePanel: React.FC = () => {
     canonical: ApplicationField,
     p: UserProfile | null = profile,
     edu: EducationRecord[] = educationList,
-    sectionIndex: number = 0
+    sectionIndex: number = 0,
+    fieldLabel: string = ''
   ): string => {
     if (!p) return '';
     switch (canonical) {
@@ -728,14 +734,7 @@ export const SidePanel: React.FC = () => {
       case 'RESUME_URL':
         return p.links?.resumeDriveUrl || (p.links as any)?.resumeUrl || '';
       case 'COLLEGE': {
-        const ugList = edu.filter((e) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other' || /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca|university|college|academy/i.test(`${e.degree || ''} ${e.institution || ''}`)) && e.institution && e.institution !== 'N/A' && e.level !== '10th' && e.level !== '12th');
-        const bestUg = ugList.find((e) => /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e.degree || '')) || ugList[0] || edu.find((e) => e.level === 'ug' || /b\.?tech|be|bachelor|master/i.test(e.degree || ''));
-        if (sectionIndex === 0) return bestUg?.institution && bestUg.institution !== 'N/A' ? bestUg.institution : '';
-        if (sectionIndex === 1) {
-          const sec = edu.find((e) => (e.level === '12th' || e.level === '10th') && e.institution && e.institution !== 'N/A');
-          return sec?.institution || '';
-        }
-        return '';
+        return resolveCollegeName(edu, sectionIndex, fieldLabel);
       }
       case 'DEGREE': {
         const ugList = edu.filter((e) => (e.level === 'ug' || e.level === 'pg' || e.level === 'other' || /b\.?tech|be|bachelor|master|m\.?tech|bsc|bca|mca/i.test(e.degree || '')) && e.degree && e.degree !== 'N/A' && e.level !== '10th' && e.level !== '12th');
@@ -840,7 +839,7 @@ export const SidePanel: React.FC = () => {
       case 'JOB_TITLE':
         return experienceList[sectionIndex]?.designation || '';
       case 'COMPANY_NAME':
-        return experienceList[sectionIndex]?.companyName || '';
+        return resolveCompanyName(p, experienceList, sectionIndex, fieldLabel);
       case 'JOB_LOCATION':
         return (experienceList[sectionIndex] as any)?.location || p.address.city || '';
       case 'JOB_START_DATE':
@@ -852,7 +851,7 @@ export const SidePanel: React.FC = () => {
       case 'CURRENTLY_WORKING':
         return experienceList[sectionIndex]?.currentlyWorking ? 'true' : 'false';
       case 'EXPERIENCE':
-        return experienceList[0] ? `${experienceList[0].designation} at ${experienceList[0].companyName}` : '';
+        return resolveTotalExperienceYears(p, experienceList);
       case 'NOTICE_PERIOD':
         return p.preferences.noticePeriodDays || '';
       case 'EXPECTED_CTC':
@@ -1659,7 +1658,7 @@ export const SidePanel: React.FC = () => {
                           field.canonicalField = canon;
                           field.status = 'MATCHED';
                           field.confidence = 1.0;
-                          const val = resolveProfileValue(canon);
+                          const val = resolveProfileValue(canon, profile, educationList, 0, field.label || field.ariaLabel || field.placeholder || '');
                           setFieldValues((prev) => ({ ...prev, [field.id]: val }));
                           setSelectedIds((prev) => new Set(prev).add(field.id));
                         }
@@ -1684,7 +1683,7 @@ export const SidePanel: React.FC = () => {
                               const newCanon = e.target.value as ApplicationField;
                               if (newCanon) {
                                 field.canonicalField = newCanon;
-                                const newVal = resolveProfileValue(newCanon);
+                                const newVal = resolveProfileValue(newCanon, profile, educationList, 0, field.label || field.ariaLabel || field.placeholder || '');
                                 setFieldValues((prev) => ({ ...prev, [field.id]: newVal }));
                               }
                             }}

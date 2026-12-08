@@ -12,6 +12,7 @@ import { UserProfile, ResumeRecord } from '../../types/profile';
 import { resumeService } from '../../services/resumeService';
 import { profileService } from '../../services/profileService';
 import { projectService } from '../../services/projectService';
+import { answerService } from '../../services/answerService';
 import { PDFParserService } from '../../services/pdf/pdfParserService';
 import { ResumeParserService } from '../../services/pdf/resumeParserService';
 
@@ -67,6 +68,43 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({
     }
     for (const sk of parsed.skills || []) {
       await profileService.saveSkill(sk);
+    }
+    for (const prj of parsed.projects || []) {
+      await projectService.saveProject(prj);
+    }
+    if (parsed.certificates && parsed.certificates.length > 0) {
+      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+        const res = await new Promise<Record<string, any>>((resolve) =>
+          chrome.storage.local.get(['applymate_certificates'], (items) => resolve(items || {}))
+        );
+        const existing = Array.isArray(res.applymate_certificates) ? res.applymate_certificates : [];
+        await new Promise<void>((resolve) =>
+          chrome.storage.local.set({ applymate_certificates: [...existing, ...parsed.certificates!] }, () => resolve())
+        );
+      } else {
+        try {
+          const existing = JSON.parse(localStorage.getItem('applymate_certificates') || '[]');
+          localStorage.setItem(
+            'applymate_certificates',
+            JSON.stringify([...(Array.isArray(existing) ? existing : []), ...parsed.certificates])
+          );
+        } catch {
+          // ignore
+        }
+      }
+    }
+    if (parsed.achievements && parsed.achievements.length > 0) {
+      const nowIso = new Date().toISOString();
+      const activeId = await profileService.getActiveProfileId();
+      await answerService.saveAnswer({
+        id: `ans-achievements-${activeId}`,
+        question: 'Key Achievements & Honors',
+        answer: parsed.achievements.map((a) => `• ${a}`).join('\n'),
+        category: 'Other',
+        tags: ['achievements', 'honors', 'awards', 'accomplishments'],
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
     }
     if (onProfileUpdated) await onProfileUpdated();
   };

@@ -1094,13 +1094,19 @@ export const Options: React.FC = () => {
                           await profileService.saveSkill(sk);
                         }
                         if (data.certificates && data.certificates.length > 0) {
-                          setCertificateList((prev) => {
-                            const next = [...prev, ...data.certificates!];
-                            if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-                              chrome.storage.local.set({ applymate_certificates: next });
+                          const nextCerts = [...certificateList, ...data.certificates];
+                          setCertificateList(nextCerts);
+                          if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+                            await new Promise<void>((resolve) =>
+                              chrome.storage.local.set({ applymate_certificates: nextCerts }, () => resolve())
+                            );
+                          } else {
+                            try {
+                              localStorage.setItem('applymate_certificates', JSON.stringify(nextCerts));
+                            } catch {
+                              // ignore
                             }
-                            return next;
-                          });
+                          }
                         }
                         if (data.achievements && data.achievements.length > 0) {
                           const nowIso = new Date().toISOString();
@@ -1327,13 +1333,19 @@ export const Options: React.FC = () => {
                       await profileService.saveSkill(sk);
                     }
                     if (data.certificates && data.certificates.length > 0) {
-                      setCertificateList((prev) => {
-                        const next = [...prev, ...data.certificates!];
-                        if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-                          chrome.storage.local.set({ applymate_certificates: next });
+                      const nextCerts = [...certificateList, ...data.certificates];
+                      setCertificateList(nextCerts);
+                      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+                        await new Promise<void>((resolve) =>
+                          chrome.storage.local.set({ applymate_certificates: nextCerts }, () => resolve())
+                        );
+                      } else {
+                        try {
+                          localStorage.setItem('applymate_certificates', JSON.stringify(nextCerts));
+                        } catch {
+                          // ignore
                         }
-                        return next;
-                      });
+                      }
                     }
                     if (data.achievements && data.achievements.length > 0) {
                       const nowIso = new Date().toISOString();
