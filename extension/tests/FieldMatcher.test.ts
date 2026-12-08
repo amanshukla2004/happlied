@@ -153,4 +153,14 @@ describe('FieldMatcher', () => {
     expect(res.confidence).toBeLessThan(0.6);
     expect(res.canonicalField).toBeUndefined();
   });
+
+  it('matches "Contact No." and "Mobile No." to PHONE', () => {
+    const contactNo = FieldMatcher.match('', '', 'Contact No.');
+    expect(contactNo.canonicalField).toBe('PHONE');
+    expect(contactNo.confidence).toBeGreaterThanOrEqual(0.75);
+
+    const mobileNo = FieldMatcher.match('', '', 'Mobile No.');
+    expect(mobileNo.canonicalField).toBe('PHONE');
+    expect(mobileNo.confidence).toBeGreaterThanOrEqual(0.75);
+  });
 });
