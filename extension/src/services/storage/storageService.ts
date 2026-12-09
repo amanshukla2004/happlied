@@ -11,7 +11,8 @@
  */
 import { indexedDBClient, STORES } from './indexedDB';
 import { chromeStorageClient } from './chromeStorage';
-import { profileService, ProfileMeta } from '../profileService';
+import { profileService, ProfileMeta, getCertificatesStorageKey } from '../profileService';
+import { EmailTemplate } from '../../types/emailTemplate';
 import {
   UserProfile,
   EducationRecord,
@@ -37,6 +38,9 @@ export interface ExportData {
   experience: ExperienceRecord[];
   skills: SkillItem[];
   certificates?: CertificateRecord[];
+  certificatesByProfile?: Record<string, CertificateRecord[]>;
+  achievements?: string[];
+  emailTemplates?: { templates: EmailTemplate[] };
   resumes: Omit<ResumeRecord, 'blobData'>[];
   projects: ProjectRecord[];
   answers: SavedAnswer[];
@@ -62,22 +66,62 @@ export class StorageService {
       profileService.getActiveProfileId(),
     ]);
 
-    // Fetch certificates
+    // Fetch certificates (all profiles), achievements, and email templates
+    const certKeys = Array.from(
+      new Set(['default-profile', ...profilesMeta.map((m) => m.id)].map((id) => getCertificatesStorageKey(id)))
+    );
+    const extraKeys = [...certKeys, 'applymate_achievements', 'happlied_email_templates'];
     let certificates: CertificateRecord[] = [];
+    const certificatesByProfile: Record<string, CertificateRecord[]> = {};
+    let achievements: string[] = [];
+    let emailTemplates: { templates: EmailTemplate[] } | undefined;
+
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-      certificates = await new Promise<CertificateRecord[]>((resolve) => {
-        chrome.storage.local.get(['applymate_certificates'], (res) => {
+      await new Promise<void>((resolve) => {
+        chrome.storage.local.get(extraKeys, (res) => {
           if (chrome.runtime?.lastError || !res) {
-            resolve([]);
+            resolve();
             return;
           }
-          resolve(Array.isArray(res.applymate_certificates) ? res.applymate_certificates : []);
+          if (Array.isArray(res.applymate_certificates)) {
+            certificates = res.applymate_certificates;
+          }
+          for (const key of certKeys) {
+            if (Array.isArray(res[key]) && res[key].length > 0) {
+              certificatesByProfile[key] = res[key];
+            }
+          }
+          if (Array.isArray(res.applymate_achievements)) {
+            achievements = res.applymate_achievements;
+          }
+          if (res.happlied_email_templates && Array.isArray(res.happlied_email_templates.templates)) {
+            emailTemplates = res.happlied_email_templates;
+          }
+          resolve();
         });
       });
     } else {
       try {
-        const raw = localStorage.getItem('applymate_certificates');
-        if (raw) certificates = JSON.parse(raw);
+        for (const key of certKeys) {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              if (key === 'applymate_certificates') certificates = parsed;
+              if (parsed.length > 0) certificatesByProfile[key] = parsed;
+            }
+          }
+        }
+        const rawAch = localStorage.getItem('applymate_achievements');
+        if (rawAch) {
+          const parsedAch = JSON.parse(rawAch);
+          if (Array.isArray(parsedAch)) achievements = parsedAch;
+        }
+        const rawTpls = localStorage.getItem('happlied_email_templates');
+        if (rawTpls) {
+          const parsedTpls = JSON.parse(rawTpls);
+          if (parsedTpls && Array.isArray(parsedTpls.templates)) emailTemplates = parsedTpls;
+        }
       } catch {
         // ignore
       }
@@ -103,6 +147,9 @@ export class StorageService {
       experience,
       skills,
       certificates,
+      certificatesByProfile: Object.keys(certificatesByProfile).length > 0 ? certificatesByProfile : undefined,
+      achievements: achievements.length > 0 ? achievements : undefined,
+      emailTemplates,
       resumes: sanitizedResumes,
       projects,
       answers,
@@ -223,10 +270,32 @@ export class StorageService {
     for (const item of normalizedSkills) {
       await indexedDBClient.put(STORES.SKILLS, item);
     }
+    const extraToWrite: Record<string, unknown> = {};
     if (safeData.certificates && Array.isArray(safeData.certificates)) {
+      extraToWrite.applymate_certificates = normalizedCerts;
+    }
+    if (safeData.certificatesByProfile && typeof safeData.certificatesByProfile === 'object') {
+      for (const [k, list] of Object.entries(safeData.certificatesByProfile)) {
+        if (k.startsWith('applymate_certificates') && Array.isArray(list)) {
+          extraToWrite[k] = list;
+        }
+      }
+    }
+    if (Array.isArray(safeData.achievements)) {
+      extraToWrite.applymate_achievements = safeData.achievements.filter(
+        (a): a is string => typeof a === 'string' && a.trim().length > 0
+      );
+    }
+    if (safeData.emailTemplates && Array.isArray(safeData.emailTemplates.templates)) {
+      const validTemplates = safeData.emailTemplates.templates.filter(
+        (t) => t && typeof t.id === 'string' && typeof t.name === 'string' && typeof t.body === 'string'
+      );
+      extraToWrite.happlied_email_templates = { templates: validTemplates };
+    }
+    if (Object.keys(extraToWrite).length > 0) {
       if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
         await new Promise<void>((resolve, reject) => {
-          chrome.storage.local.set({ applymate_certificates: normalizedCerts }, () => {
+          chrome.storage.local.set(extraToWrite, () => {
             if (chrome.runtime?.lastError) {
               reject(new Error(chrome.runtime.lastError.message));
               return;
@@ -236,7 +305,9 @@ export class StorageService {
         });
       } else {
         try {
-          localStorage.setItem('applymate_certificates', JSON.stringify(normalizedCerts));
+          for (const [k, v] of Object.entries(extraToWrite)) {
+            localStorage.setItem(k, JSON.stringify(v));
+          }
         } catch {
           // Ignore storage fallback error
         }
@@ -302,26 +373,33 @@ export class StorageService {
   }
 
   async wipeAllData(): Promise<void> {
+    const profilesMeta = await profileService.listProfiles().catch(() => []);
+    const certKeys = Array.from(
+      new Set(['default-profile', ...profilesMeta.map((m) => m.id)].map((id) => getCertificatesStorageKey(id)))
+    );
+    const keysToRemove = [
+      ...certKeys,
+      'applymate_achievements',
+      'happlied_email_templates',
+      'happlied_active_profile_id',
+      'happlied_profiles_meta',
+      'happlied_overview_boost_dismissed',
+      'happlied_ai_import_used',
+    ];
+
     await indexedDBClient.clearAllStores();
     await chromeStorageClient.clearSettings();
     profileService.clearCache();
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
       await new Promise<void>((resolve) => {
-        chrome.storage.local.remove(
-          [
-            'applymate_certificates',
-            'happlied_active_profile_id',
-            'happlied_profiles_meta',
-            'happlied_overview_boost_dismissed',
-            'happlied_ai_import_used',
-          ],
-          () => resolve()
-        );
+        chrome.storage.local.remove(keysToRemove, () => resolve());
         chrome.storage.session?.remove?.('happlied_ai_import_draft');
       });
     } else {
       try {
-        localStorage.removeItem('applymate_certificates');
+        for (const k of keysToRemove) {
+          localStorage.removeItem(k);
+        }
       } catch {
         // Ignore fallback error
       }

@@ -4,12 +4,17 @@
  * Connections: Imports SavedJobRecord/SavedJobStatus (types/savedJob.ts), SavedJobDetailModal, safeOpenExternalUrl (utils/security.ts), and UI primitives; rendered by Options.tsx (backed by savedJobRepository).
  * Assumptions/risks: Relies on parent Options.tsx callbacks for updates, deletion, and AI re-extraction.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { SavedJobRecord, SavedJobStatus } from '../../types/savedJob';
+import { UserProfile } from '../../types/profile';
+import { EmailTemplate } from '../../types/emailTemplate';
 import { SavedJobDetailModal } from './SavedJobDetailModal';
+import { EmailTemplatesModal } from './EmailTemplatesModal';
 import { safeOpenExternalUrl, safeCopyToClipboard } from '../../utils/security';
 import { savedJobRepository } from '../../services/savedJob/savedJobRepository';
+import { emailTemplateService } from '../../services/emailTemplateService';
+import { buildGmailComposeUrl, renderEmailTemplate } from '../../utils/gmailCompose';
 import { downloadTextFile } from '../../utils/csvExport';
 import {
   BookmarkPlus,
@@ -22,10 +27,12 @@ import {
   Sparkles,
   Phone,
   Download,
+  Mail,
 } from 'lucide-react';
 
 export interface SavedJobsViewProps {
   savedJobs: SavedJobRecord[];
+  profile?: UserProfile | null;
   onUpdateJob: (id: string, partial: Partial<SavedJobRecord>) => Promise<void>;
   onDeleteJob: (id: string) => Promise<void>;
   onRerunExtraction: (id: string) => Promise<void>;
@@ -34,6 +41,7 @@ export interface SavedJobsViewProps {
 
 export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
   savedJobs,
+  profile,
   onUpdateJob,
   onDeleteJob,
   onRerunExtraction,
@@ -51,6 +59,42 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
   // Detail Modal
   const [selectedJob, setSelectedJob] = useState<SavedJobRecord | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Email Templates Modal
+  const [templates, setTemplates] = useState<EmailTemplate[]>([]);
+  const [showTemplatesModal, setShowTemplatesModal] = useState(false);
+
+  useEffect(() => {
+    emailTemplateService.listTemplates().then(setTemplates).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const validIds = new Set(savedJobs.map((j) => j.id));
+    setSelectedIds((prev) => {
+      let changed = false;
+      const next = new Set<string>();
+      for (const id of prev) {
+        if (validIds.has(id)) next.add(id);
+        else changed = true;
+      }
+      return changed ? next : prev;
+    });
+  }, [savedJobs]);
+
+  const activeTemplate = templates.find((t) => t.isActive) || templates[0] || null;
+
+  const handleOpenGmail = async (job: SavedJobRecord, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (!job.applyEmail) return;
+    const tpl = activeTemplate || (await emailTemplateService.getActiveTemplate());
+    if (!tpl) {
+      setShowTemplatesModal(true);
+      return;
+    }
+    const rendered = renderEmailTemplate(tpl, job, profile);
+    const url = buildGmailComposeUrl(rendered);
+    safeOpenExternalUrl(url);
+  };
 
   // Bulk Selection
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -89,6 +133,12 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
     e.stopPropagation();
     if (window.confirm('Delete this saved job?')) {
       await onDeleteJob(id);
+      setSelectedIds((prev) => {
+        if (!prev.has(id)) return prev;
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
       if (selectedJob?.id === id) {
         setSelectedJob(null);
       }
@@ -277,6 +327,15 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
             <Download size={14} style={{ marginRight: '5px' }} />
             <span>{selectedIds.size > 0 ? `Export JSON (${selectedIds.size})` : 'Export JSON'}</span>
           </Button>
+          <Button
+            variant="soft"
+            size="sm"
+            onClick={() => setShowTemplatesModal(true)}
+            title={activeTemplate ? `Active template: ${activeTemplate.name}` : 'Manage email templates'}
+          >
+            <Mail size={14} style={{ marginRight: '5px' }} />
+            <span>{activeTemplate ? `Email Templates (${activeTemplate.name})` : 'Email Templates'}</span>
+          </Button>
           <button
             onClick={() => setShowQuickSave(!showQuickSave)}
             style={{
@@ -463,6 +522,33 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
             ))}
           </div>
         </div>
+      </div>
+
+      {/* Active Gmail Template Banner for instant discoverability */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '10px',
+          flexWrap: 'wrap',
+          padding: '8px 14px',
+          borderRadius: '10px',
+          background: 'var(--surface)',
+          border: '1px solid var(--border)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '12.5px' }}>
+          <Mail size={14} style={{ color: '#c5221f' }} />
+          <span style={{ color: 'var(--muted)' }}>Active Gmail Template:</span>
+          <strong style={{ color: 'var(--text)' }}>{activeTemplate?.name || 'Standard Job Application'}</strong>
+          <span style={{ color: 'var(--muted)', fontSize: '11.5px' }}>
+            — Prefills To, Subject &amp; Body when you click <strong>Gmail</strong>
+          </span>
+        </div>
+        <Button variant="soft" size="sm" onClick={() => setShowTemplatesModal(true)}>
+          <span>Customize / Switch Template</span>
+        </Button>
       </div>
 
       {/* Bulk Selection Action Banner */}
@@ -745,31 +831,54 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
                         )}
 
                         {job.applyEmail && (
-                          <button
-                            type="button"
-                            onClick={(e) => handleCopy(e, job.applyEmail!, `email-${job.id}`)}
-                            title={`Copy email: ${job.applyEmail}`}
-                            style={{
-                              background: 'var(--hover)',
-                              border: '1px solid var(--border)',
-                              color: 'var(--text)',
-                              borderRadius: '6px',
-                              padding: '3px 8px',
-                              fontSize: '11px',
-                              fontWeight: 600,
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
-                            {copiedKey === `email-${job.id}` ? (
-                              <Check size={11} color="#10B981" />
-                            ) : (
-                              <Copy size={11} />
-                            )}
-                            <span>{copiedKey === `email-${job.id}` ? 'Copied' : 'Email'}</span>
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={(e) => handleCopy(e, job.applyEmail!, `email-${job.id}`)}
+                              title={`Copy email: ${job.applyEmail}`}
+                              style={{
+                                background: 'var(--hover)',
+                                border: '1px solid var(--border)',
+                                color: 'var(--text)',
+                                borderRadius: '6px',
+                                padding: '3px 8px',
+                                fontSize: '11px',
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                              }}
+                            >
+                              {copiedKey === `email-${job.id}` ? (
+                                <Check size={11} color="#10B981" />
+                              ) : (
+                                <Copy size={11} />
+                              )}
+                              <span>{copiedKey === `email-${job.id}` ? 'Copied' : 'Email'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => handleOpenGmail(job, e)}
+                              title={activeTemplate ? `Open Gmail with "${activeTemplate.name}"` : 'Open Gmail compose'}
+                              style={{
+                                background: 'rgba(234, 67, 53, 0.1)',
+                                border: '1px solid rgba(234, 67, 53, 0.35)',
+                                color: '#c5221f',
+                                borderRadius: '6px',
+                                padding: '3px 8px',
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                              }}
+                            >
+                              <Mail size={11} />
+                              <span>Gmail</span>
+                            </button>
+                          </>
                         )}
 
                         {job.applyPhone && (
@@ -900,8 +1009,30 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
           }}
           onDelete={onDeleteJob}
           onRerunExtraction={onRerunExtraction}
+          onOpenGmail={(job) => handleOpenGmail(job)}
         />
       )}
+
+      {/* Email Templates Modal */}
+      <EmailTemplatesModal
+        isOpen={showTemplatesModal}
+        onClose={() => setShowTemplatesModal(false)}
+        templates={templates}
+        profile={profile}
+        sampleJob={savedJobs.find((j) => Boolean(j.applyEmail)) || savedJobs[0] || null}
+        onSaveTemplate={async (input) => {
+          const next = await emailTemplateService.saveTemplate(input);
+          setTemplates(next);
+        }}
+        onSetActive={async (id) => {
+          const next = await emailTemplateService.setActiveTemplate(id);
+          setTemplates(next);
+        }}
+        onDeleteTemplate={async (id) => {
+          const next = await emailTemplateService.deleteTemplate(id);
+          setTemplates(next);
+        }}
+      />
     </div>
   );
 };

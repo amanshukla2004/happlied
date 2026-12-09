@@ -466,6 +466,7 @@ export class MessageRouter {
           };
 
           const savedRecord = await savedJobRepository.save(initialRecord);
+          chrome.runtime.sendMessage({ type: 'HAPPLIED_DATA_UPDATED' }, () => { void chrome.runtime?.lastError; });
           const targetId = savedRecord.id;
 
           let finalRecord = savedRecord;

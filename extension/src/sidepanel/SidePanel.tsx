@@ -405,9 +405,8 @@ export const SidePanel: React.FC = () => {
       // Intelligent Degree option mapper
       if (f.canonicalField === 'DEGREE' && f.options && f.options.length > 0) {
         const targetEdu =
-          occurrenceIndex === 0
-            ? activeEdu.find((e) => e.level === 'ug') || activeEdu[0]
-            : activeEdu.find((e) => e.level === '12th' && e.degree && e.degree !== 'N/A') || activeEdu[occurrenceIndex];
+          resolveEducationRecord(activeEdu, occurrenceIndex, f.label || f.ariaLabel || f.placeholder || '') ||
+          activeEdu[occurrenceIndex];
         const userDeg = (targetEdu?.degree || '').toLowerCase();
         for (const opt of f.options) {
           const optText = (opt.label || opt.value || '').toLowerCase();
@@ -1074,6 +1073,9 @@ export const SidePanel: React.FC = () => {
         };
 
         await savedJobRepository.save(savedJobRec);
+        if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+          chrome.runtime.sendMessage({ type: 'HAPPLIED_DATA_UPDATED' }, () => { void chrome.runtime?.lastError; });
+        }
 
         await applicationService.saveApplication({
           id: `app-${Date.now()}`,

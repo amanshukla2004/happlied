@@ -7,7 +7,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { SavedJobRecord, SavedJobType, SavedJobStatus } from '../../types/savedJob';
-import { Copy, Check, ExternalLink, RefreshCw, Trash2, Edit3, Save } from 'lucide-react';
+import { Copy, Check, ExternalLink, RefreshCw, Trash2, Edit3, Save, Mail } from 'lucide-react';
 import { safeOpenExternalUrl, safeCopyToClipboard } from '../../utils/security';
 
 export interface SavedJobDetailModalProps {
@@ -17,6 +17,7 @@ export interface SavedJobDetailModalProps {
   onUpdate: (id: string, partial: Partial<SavedJobRecord>) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onRerunExtraction: (id: string) => Promise<void>;
+  onOpenGmail?: (job: SavedJobRecord) => void;
 }
 
 export const SavedJobDetailModal: React.FC<SavedJobDetailModalProps> = ({
@@ -26,6 +27,7 @@ export const SavedJobDetailModal: React.FC<SavedJobDetailModalProps> = ({
   onUpdate,
   onDelete,
   onRerunExtraction,
+  onOpenGmail,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -531,6 +533,29 @@ export const SavedJobDetailModal: React.FC<SavedJobDetailModalProps> = ({
                   {copiedKey === 'email' ? <Check size={11} color="#10B981" /> : <Copy size={11} />}
                   <span>{copiedKey === 'email' ? 'Copied' : 'Copy'}</span>
                 </button>
+                {onOpenGmail && job && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenGmail(job)}
+                    title="Open Gmail compose with active template"
+                    style={{
+                      background: 'rgba(234, 67, 53, 0.1)',
+                      border: '1px solid rgba(234, 67, 53, 0.35)',
+                      color: '#c5221f',
+                      borderRadius: '5px',
+                      padding: '2px 7px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                    }}
+                  >
+                    <Mail size={11} />
+                    <span>Send in Gmail</span>
+                  </button>
+                )}
               </div>
             ) : (
               <span style={{ fontSize: '12.5px', color: '#A09893' }}>None</span>

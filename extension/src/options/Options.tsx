@@ -245,14 +245,36 @@ export const Options: React.FC = () => {
     if (typeof chrome === 'undefined' || !chrome.runtime?.onMessage) return;
     const onMsg = (msg: any, sender: chrome.runtime.MessageSender) => {
       if (sender.id && sender.id !== chrome.runtime.id) return;
-      if (msg?.type === 'HAPPLIED_DATA_UPDATED' && !isDirty) {
-        profileService.clearCache();
-        loadData();
+      if (msg?.type === 'HAPPLIED_DATA_UPDATED') {
+        if (!isDirty) {
+          profileService.clearCache();
+          loadData();
+        } else {
+          savedJobRepository.getAll().then(setSavedJobList).catch(() => {});
+        }
       }
     };
     chrome.runtime.onMessage.addListener(onMsg);
     return () => chrome.runtime.onMessage.removeListener(onMsg);
   }, [isDirty]);
+
+  useEffect(() => {
+    const refreshSavedJobs = () => {
+      savedJobRepository.getAll().then(setSavedJobList).catch(() => {});
+    };
+    if (activeSection === 'saved-jobs') {
+      refreshSavedJobs();
+    }
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') refreshSavedJobs();
+    };
+    window.addEventListener('focus', refreshSavedJobs);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener('focus', refreshSavedJobs);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [activeSection]);
 
   const loadData = async () => {
     try {
@@ -270,9 +292,39 @@ export const Options: React.FC = () => {
         profileService.getActiveProfileId(),
         profileService.listProfiles(),
       ]);
+      const certKey = getCertificatesStorageKey(activeId);
+      let loadedCerts: CertificateRecord[] = [];
+      let loadedAch: string[] = [];
+
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+        await new Promise<void>((resolve) => {
+          chrome.storage.local.get([certKey, 'applymate_achievements'], (storageRes) => {
+            if (!chrome.runtime?.lastError && storageRes) {
+              loadedCerts = Array.isArray(storageRes[certKey]) ? storageRes[certKey] : [];
+              loadedAch = Array.isArray(storageRes.applymate_achievements) ? storageRes.applymate_achievements : [];
+            }
+            resolve();
+          });
+        });
+      } else {
+        try {
+          const saved = localStorage.getItem(certKey);
+          const parsed = saved ? JSON.parse(saved) : [];
+          loadedCerts = Array.isArray(parsed) ? parsed : [];
+        } catch {
+          loadedCerts = [];
+        }
+        try {
+          const savedAch = localStorage.getItem('applymate_achievements');
+          const parsedAch = savedAch ? JSON.parse(savedAch) : [];
+          loadedAch = Array.isArray(parsedAch) ? parsedAch : [];
+        } catch {
+          loadedAch = [];
+        }
+      }
+
       setActiveProfileId(activeId);
       setProfilesMeta(metaList);
-
       setProfile(p);
       setOriginalProfile(JSON.parse(JSON.stringify(p)));
       setEducationList(edu);
@@ -284,39 +336,8 @@ export const Options: React.FC = () => {
       setApplicationList(apps);
       setSavedJobList(savedJobs);
       setSettings(setts);
-
-      // Load certificates & achievements from local storage
-      const certKey = getCertificatesStorageKey(activeId);
-      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-        chrome.storage.local.get([certKey, 'applymate_achievements'], (res) => {
-          if (chrome.runtime?.lastError) return;
-          setCertificateList(Array.isArray(res?.[certKey]) ? res[certKey] : []);
-          setAchievementsList(Array.isArray(res?.applymate_achievements) ? res.applymate_achievements : []);
-        });
-      } else {
-        const saved = localStorage.getItem(certKey);
-        if (saved) {
-          try {
-            const parsed = JSON.parse(saved);
-            setCertificateList(Array.isArray(parsed) ? parsed : []);
-          } catch {
-            setCertificateList([]);
-          }
-        } else {
-          setCertificateList([]);
-        }
-        const savedAch = localStorage.getItem('applymate_achievements');
-        if (savedAch) {
-          try {
-            const parsedAch = JSON.parse(savedAch);
-            setAchievementsList(Array.isArray(parsedAch) ? parsedAch : []);
-          } catch {
-            setAchievementsList([]);
-          }
-        } else {
-          setAchievementsList([]);
-        }
-      }
+      setCertificateList(loadedCerts);
+      setAchievementsList(loadedAch);
 
       if (p.personal.phone) {
         const parsedPhone = splitPhoneNumber(p.personal.phone);
@@ -1469,6 +1490,7 @@ export const Options: React.FC = () => {
             {activeSection === 'saved-jobs' && (
               <SavedJobsView
                 savedJobs={savedJobList}
+                profile={profile}
                 onUpdateJob={async (id, partial) => {
                   await savedJobRepository.update(id, partial);
                   setSavedJobList(await savedJobRepository.getAll());

@@ -625,9 +625,8 @@ async function executeAutofillFromProfile(passedProfileData?: {
       // Intelligent Degree option mapper
       if (f.canonicalField === 'DEGREE' && f.options && f.options.length > 0) {
         const targetEdu =
-          sectionIndex === 0
-            ? edu?.find((e: any) => e.level === 'ug') || edu?.[0]
-            : edu?.find((e: any) => e.level === '12th' && e.degree && e.degree !== 'N/A') || edu?.[sectionIndex];
+          resolveEducationRecord(edu, sectionIndex, f.label || f.ariaLabel || f.placeholder || '') ||
+          edu?.[sectionIndex];
         const userDeg = (targetEdu?.degree || '').toLowerCase();
         for (const opt of f.options) {
           const optText = (opt.label || opt.value || '').toLowerCase();

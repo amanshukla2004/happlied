@@ -289,6 +289,9 @@ export const Popup: React.FC = () => {
       };
 
       await savedJobRepository.save(savedJobRec);
+      if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+        chrome.runtime.sendMessage({ type: 'HAPPLIED_DATA_UPDATED' }, () => { void chrome.runtime?.lastError; });
+      }
 
       // Enrich the saved record in background without creating a duplicate entry
       if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
@@ -384,6 +387,9 @@ export const Popup: React.FC = () => {
         };
 
         await savedJobRepository.save(savedJobRec);
+        if (typeof chrome !== 'undefined' && chrome.runtime?.sendMessage) {
+          chrome.runtime.sendMessage({ type: 'HAPPLIED_DATA_UPDATED' }, () => { void chrome.runtime?.lastError; });
+        }
 
         await applicationService.saveApplication({
           id: `app-${Date.now()}`,

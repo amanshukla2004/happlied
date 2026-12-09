@@ -5,7 +5,7 @@
  * Assumptions/risks: Other UI components (e.g. SidePanel.tsx) occasionally call window.open or navigator.clipboard.writeText directly instead of using these helpers.
  */
 /**
- * Security & Hardening Utilities for HapplyMate
+ * Security & Hardening Utilities for happlied
  * 
  * Enforces zero-trust input handling, protocol smuggling defenses,
  * defensive clipboard async handling, and string bounds.
