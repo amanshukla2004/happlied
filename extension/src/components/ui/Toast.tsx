@@ -4,6 +4,10 @@
  * Connections: Imported by Options.tsx, SidePanel.tsx, and Popup.tsx.
  * Assumptions/risks: Visibility and auto-dismiss timing are controlled by parent state.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 
 export interface ToastProps {

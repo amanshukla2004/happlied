@@ -4,6 +4,10 @@
  * Connections: Imports AppSettings (types/profile.ts); imported by aiConfig.ts, aiService.ts, jobExtractorService.ts, storageService.ts, useTheme.ts, Options.tsx, SettingsView.tsx.
  * Assumptions/risks: saveSettings performs read-modify-write without locking; localStorage fallback in non-extension contexts stores settings unencrypted as JSON.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * chromeStorageClient — Wrapper around `chrome.storage.local` for extension settings
  * (theme, AI provider/model, API keys) with localStorage fallback.

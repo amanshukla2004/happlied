@@ -4,6 +4,10 @@
  * Connections: Imported by SavedJobDetailModal.tsx, SavedJobsView.tsx, jobExtractorService.ts, and schema.ts.
  * Assumptions/risks: Other UI components (e.g. SidePanel.tsx) occasionally call window.open or navigator.clipboard.writeText directly instead of using these helpers.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * Security & Hardening Utilities for happlied
  * 

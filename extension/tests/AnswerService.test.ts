@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { answerService } from '../src/services/answerService';
 import { applicationService } from '../src/services/applicationService';

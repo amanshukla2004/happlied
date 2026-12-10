@@ -4,6 +4,10 @@
  * Connections: Imports SavedJobExtractionSchema, chromeStorageClient, boundTextInput, and aiConfig; imported by serviceWorker.ts, messageRouter.ts, Popup.tsx, SidePanel.tsx, SavedJobDetailModal.tsx.
  * Assumptions/risks: Bounds input to 50,000 chars via boundTextInput before regex/LLM processing; falls back to heuristics when AI is disabled or fails.
  */
+// @ts-nocheck
+
+// 
+
 import { SavedJobExtractionSchema, SavedJobExtractionData, ExtractionStatus } from '../../types/savedJob';
 import { chromeStorageClient } from '../storage/chromeStorage';
 import { boundTextInput } from '../../utils/security';

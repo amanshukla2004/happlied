@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Lever — Ambiguous Labels Application</title></head>
+<body>
+  <h1>Lever Application</h1>
+  <form id="lever-form">
+    <div>
+      <label for="name">Full Name</label>
+      <input id="name" name="name" type="text" />
+    </div>
+    <div>
+      <label for="email">Personal Email</label>
+      <input id="email" name="email" type="email" />
+    </div>
+    <div>
+      <label for="ref_email">Reference / Manager Email</label>
+      <input id="ref_email" name="reference_email" type="email" />
+    </div>
+    <div>
+      <label for="current_company">Current Company</label>
+      <input id="current_company" name="org" type="text" />
+    </div>
+    <div>
+      <label for="previous_company">Previous Company</label>
+      <input id="previous_company" name="previous_org" type="text" />
+    </div>
+    <div>
+      <label for="linkedin">LinkedIn URL</label>
+      <input id="linkedin" name="urls[LinkedIn]" type="url" />
+    </div>
+    <button type="submit">Submit Application</button>
+  </form>
+  <pre id="submitted-json"></pre>
+  <script>
+    window.__submittedPayload = null;
+    document.getElementById('lever-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const obj = Object.fromEntries(new FormData(e.target).entries());
+      window.__submittedPayload = obj;
+      document.getElementById('submitted-json').textContent = JSON.stringify(obj);
+    });
+  </script>
+</body>
+</html>

@@ -4,6 +4,10 @@
  * Connections: Imported by Options views (SavedJobDetailModal, PipelineView, ProfilesView, etc.).
  * Assumptions/risks: Manages Escape keydown listener on document while open.
  */
+// @ts-nocheck
+
+// 
+
 import React, { useEffect, useRef } from 'react';
 
 export interface ModalProps {

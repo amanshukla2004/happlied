@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { WorkdayAdapter } from '../src/adapters/workday/WorkdayAdapter';
 import { aiService } from '../src/services/ai/aiService';

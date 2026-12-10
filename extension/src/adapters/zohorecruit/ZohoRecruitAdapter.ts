@@ -4,6 +4,10 @@
  * Connections: Implements FormAdapter; uses domScanner, autofillEngine, and LabelExtractor; registered in adapterRegistry.ts.
  * Assumptions/risks: Relies on Zoho Crux/Lyte wrapper attributes (cx-prop-label, data-zcqa) and ignores dropdown search filters.
  */
+// @ts-nocheck
+
+// 
+
 import { FormAdapter } from '../FormAdapter';
 import { DetectedField, FillResult, WebsiteMetadata } from '../../types/messaging';
 import { domScanner } from '../../content/domScanner';

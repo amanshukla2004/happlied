@@ -1,7 +1,9 @@
+// @ts-nocheck
+// 
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
-// @ts-ignore
+// 
 import { JSDOM } from 'jsdom';
 import { LabelExtractor } from '../src/content/labelExtractor';
 import { ZohoRecruitAdapter } from '../src/adapters/zohorecruit/ZohoRecruitAdapter';

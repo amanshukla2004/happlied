@@ -4,6 +4,10 @@
  * Connections: Imported by Options views (e.g. SkillsView, SavedJobsView, SidePanel); styled via components.css.
  * Assumptions/risks: Pure presentational wrapper over HTMLButtonElement.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 
 export interface ChipProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

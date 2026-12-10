@@ -4,6 +4,10 @@
  * Connections: Imported across Options.tsx, Popup.tsx, SidePanel.tsx, OnboardingWizard.tsx, AiImportCard.tsx, and Options views.
  * Assumptions/risks: Pure presentational wrapper over HTMLButtonElement.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

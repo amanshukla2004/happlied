@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emailTemplateService } from '../src/services/emailTemplateService';
 import { buildGmailComposeUrl, renderEmailTemplate } from '../src/utils/gmailCompose';

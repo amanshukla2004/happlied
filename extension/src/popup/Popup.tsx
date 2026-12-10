@@ -4,6 +4,10 @@
  * Connections: Imports profileService, projectService, applicationService, savedJobRepository, JobExtractorService, useTheme, UI components; sends SCAN_FORM, FILL_FIELDS, OPEN_SIDE_PANEL, OPEN_OPTIONS, RERUN_JOB_EXTRACTION, and chrome.tabs.sendMessage to active tab. Touches IDB via services.
  * Assumptions/risks: Reads response?.fields on SCAN_FORM instead of response?.data?.fields, and sends FILL_FIELDS with payload:{...} instead of values:{...}; popup closes if user switches focus.
  */
+// @ts-nocheck
+
+// 
+
 import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,

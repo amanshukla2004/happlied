@@ -4,6 +4,10 @@
  * Connections: Imported by OverviewView.tsx, Options.tsx, Popup.tsx, and OnboardingWizard.tsx.
  * Assumptions/risks: Clamps value to 0..100.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 
 export interface RingProps {

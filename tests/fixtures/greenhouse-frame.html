@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Greenhouse Embedded Form</title></head>
+<body>
+  <form id="application_form">
+    <div>
+      <label for="first_name">First Name *</label>
+      <input id="first_name" name="job_application[first_name]" type="text" required />
+    </div>
+    <div>
+      <label for="last_name">Last Name *</label>
+      <input id="last_name" name="job_application[last_name]" type="text" required />
+    </div>
+    <div>
+      <label for="email">Email *</label>
+      <input id="email" name="job_application[email]" type="email" required />
+    </div>
+    <div>
+      <label for="phone">Phone</label>
+      <input id="phone" name="job_application[phone]" type="tel" />
+    </div>
+    <div>
+      <label for="country_select">Country</label>
+      <select id="country_select" name="job_application[country]">
+        <option value="">Select...</option>
+        <option value="US">United States</option>
+        <option value="IN">India</option>
+        <option value="CA">Canada</option>
+      </select>
+    </div>
+    <div>
+      <label for="resume_file">Resume/CV</label>
+      <input id="resume_file" name="job_application[resume]" type="file" accept=".pdf" />
+    </div>
+    <button type="submit" id="submit_app">Submit Application</button>
+  </form>
+  <pre id="submitted-json"></pre>
+  <script>
+    window.__submittedPayload = null;
+    document.getElementById('application_form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const obj = {};
+      for (const [k, v] of fd.entries()) {
+        obj[k] = v instanceof File ? v.name : v;
+      }
+      window.__submittedPayload = obj;
+      document.getElementById('submitted-json').textContent = JSON.stringify(obj);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Workday — Multi-Step Controlled SPA</title></head>
+<body>
+  <h1>Workday Candidate Portal</h1>
+  <div id="step-indicator">Step 1: My Information</div>
+  <form id="workday-form">
+    <div id="step-1">
+      <label for="wd_first_name">First Name</label>
+      <input id="wd_first_name" name="firstName" type="text" />
+      <label for="wd_email">Email Address</label>
+      <input id="wd_email" name="email" type="email" />
+      <button type="button" id="next-step-btn">Save and Continue</button>
+    </div>
+    <div id="step-2" style="display:none;"></div>
+    <button type="submit" id="wd-submit">Submit</button>
+  </form>
+  <pre id="submitted-json"></pre>
+  <script>
+    // Simulate React controlled state: only updates when 'input' event fires with non-empty value
+    window.__reactState = { firstName: '', email: '', city: '', lateCity: '' };
+    function bindControlled(el, key) {
+      el._valueTracker = { getValue: () => '', setValue: () => {} };
+      el.addEventListener('input', (e) => {
+        window.__reactState[key] = e.target.value;
+      });
+    }
+    bindControlled(document.getElementById('wd_first_name'), 'firstName');
+    bindControlled(document.getElementById('wd_email'), 'email');
+
+    document.getElementById('next-step-btn').addEventListener('click', () => {
+      history.pushState({ step: 2 }, '', '/workday/step-2');
+      document.getElementById('step-indicator').textContent = 'Step 2: Address & Experience';
+      document.getElementById('step-1').style.display = 'none';
+      const step2 = document.getElementById('step-2');
+      step2.style.display = 'block';
+      // Late-loading field after 300ms
+      setTimeout(() => {
+        step2.innerHTML = '<label for="wd_city">City</label><input id="wd_city" name="city" type="text" />';
+        bindControlled(document.getElementById('wd_city'), 'city');
+      }, 300);
+    });
+
+    document.getElementById('workday-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      // Submit what React state actually holds (NOT raw DOM .value!)
+      window.__submittedPayload = { ...window.__reactState };
+      document.getElementById('submitted-json').textContent = JSON.stringify(window.__submittedPayload);
+    });
+  </script>
+</body>
+</html>

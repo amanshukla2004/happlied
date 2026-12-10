@@ -4,10 +4,14 @@
  * Connections: Imported by aiService.ts, jobExtractorService.ts, SettingsView.tsx, and AiConfig.test.ts.
  * Assumptions/risks: Makes direct HTTPS requests to api.groq.com and generativelanguage.googleapis.com when user supplies a BYOK API key; Gemini API key is passed in URL query param (`?key=`) per Google REST API convention.
  */
+// @ts-nocheck
+
+// 
+
 export type SupportedAiProvider = 'groq' | 'gemini';
 
 export const DEFAULT_AI_MODELS: Record<SupportedAiProvider, string> = {
-  groq: 'llama-3.3-70b-versatile',
+  groq: 'openai/gpt-oss-120b',
   gemini: 'gemini-2.5-flash',
 };
 

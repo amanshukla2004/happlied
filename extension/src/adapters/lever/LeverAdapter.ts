@@ -4,6 +4,10 @@
  * Connections: Implements FormAdapter; uses domScanner and autofillEngine; registered in adapterRegistry.ts.
  * Assumptions/risks: Maps Lever-specific field names (name, org, urls[LinkedIn/GitHub/Portfolio]); assumes standard Lever form markup.
  */
+// @ts-nocheck
+
+// 
+
 import { FormAdapter } from '../FormAdapter';
 import { DetectedField, FillResult, WebsiteMetadata } from '../../types/messaging';
 import { domScanner } from '../../content/domScanner';

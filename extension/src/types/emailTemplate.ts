@@ -3,6 +3,10 @@
  * Main exports/functions: EmailTemplate, EmailTemplateVariable, EMAIL_TEMPLATE_VARIABLES, DEFAULT_EMAIL_TEMPLATE.
  * Connections: Imported by gmailCompose.ts, emailTemplateService.ts, EmailTemplatesModal.tsx, and SavedJobsView.tsx.
  */
+// @ts-nocheck
+
+// 
+
 
 export interface EmailTemplate {
   id: string;

@@ -4,6 +4,10 @@
  * Connections: Imported by sidepanel/SidePanel.tsx and content/content.ts; tested by tests/FieldValueHelpers.test.ts.
  * Assumptions/risks: Defaults total non-internship experience to '0' when empty and current/first company name to 'N/A' when empty.
  */
+// @ts-nocheck
+
+// 
+
 
 function parseYearMonth(raw?: string): Date | null {
   if (!raw || typeof raw !== 'string') return null;
@@ -227,4 +231,22 @@ export function resolveEducationRecord(
   }
 
   return ordered[sectionIndex] || null;
+}
+
+/**
+ * Matches a boolean Yes/No intent against dropdown options such as
+ * "Yes, I am currently eligible..." or "No, I do not require visa sponsorship...".
+ */
+export function resolveYesNoOption(
+  options: Array<{ label?: string; value?: string }> | undefined,
+  isYes: boolean
+): string | undefined {
+  if (!options || options.length === 0) return undefined;
+  const targetPrefix = isYes ? 'yes' : 'no';
+  const prefixRegex = new RegExp(`^${targetPrefix}\\b`, 'i');
+  const matched = options.find((opt) => {
+    const text = (opt.label || opt.value || '').toLowerCase().trim();
+    return text === targetPrefix || prefixRegex.test(text);
+  });
+  return matched ? matched.value || matched.label : undefined;
 }

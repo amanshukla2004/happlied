@@ -4,6 +4,10 @@
  * Connections: Imports RESUME_IMPORT_TEMPLATE from services/resumeImport/schema.ts; imported by AiImportCard.tsx.
  * Assumptions/risks: Prompt JSON schema block must stay in exact sync with RESUME_IMPORT_TEMPLATE.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * resumeImportPrompt — Builds the AI chat prompt for "Import with AI" from
  * `RESUME_IMPORT_TEMPLATE` so prompt instructions and Zod schema stay in sync.

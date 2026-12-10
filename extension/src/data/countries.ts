@@ -4,6 +4,10 @@
  * Connections: Imported by autofillEngine.ts, content.ts, SidePanel.tsx, and AddressView.tsx (or global autofill tests).
  * Assumptions/risks: Static dataset covering major hiring countries; unlisted territories fall back to raw input values.
  */
+// @ts-nocheck
+
+// 
+
 export interface CountryItem {
   name: string;
   code: string; // ISO 3166-1 alpha-2

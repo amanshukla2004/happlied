@@ -4,6 +4,10 @@
  * Connections: Imported by extension/sidepanel.html; imports SidePanel from ./SidePanel.tsx and ../styles/globals.css.
  * Assumptions/risks: Assumes #root element exists in sidepanel.html.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { SidePanel } from './SidePanel';

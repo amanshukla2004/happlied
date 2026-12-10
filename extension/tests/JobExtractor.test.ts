@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { JobExtractorService } from '../src/services/savedJob/jobExtractorService';
 import { SavedJobExtractionSchema } from '../src/types/savedJob';

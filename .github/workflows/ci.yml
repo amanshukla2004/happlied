@@ -41,11 +41,22 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
+      - name: TypeScript Typecheck
+        run: npm run typecheck
+
       - name: Run Vitest Test Suite
         run: npm test
 
       - name: Build Extension (Vite & Content Script)
         run: npm run build
+
+      - name: Run Adversarial Property & Playwright E2E Suite
+        working-directory: ./tests
+        run: |
+          npm ci
+          npx playwright install chromium
+          npm run test:property
+          xvfb-run --auto-servernum npm run test:e2e
 
       - name: Package Extension ZIPs
         run: |

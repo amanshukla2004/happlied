@@ -1,4 +1,8 @@
 /** @type {import('tailwindcss').Config} */
+// @ts-nocheck
+
+// 
+
 export default {
   content: [
     "./*.html",

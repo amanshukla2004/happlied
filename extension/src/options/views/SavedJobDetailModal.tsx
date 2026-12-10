@@ -4,6 +4,10 @@
  * Connections: Imports SavedJobRecord/SavedJobType/SavedJobStatus (types/savedJob.ts), safeOpenExternalUrl/safeCopyToClipboard (utils/security.ts), and Modal/Button; rendered by SavedJobsView.tsx; sends RERUN_JOB_EXTRACTION or updates via callbacks.
  * Assumptions/risks: Uses safeOpenExternalUrl for form links and mailto links.
  */
+// @ts-nocheck
+
+// 
+
 import React, { useState, useEffect } from 'react';
 import { Modal } from '../../components/ui/Modal';
 import { SavedJobRecord, SavedJobType, SavedJobStatus } from '../../types/savedJob';

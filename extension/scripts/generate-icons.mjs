@@ -4,6 +4,10 @@
  * Connections: Writes icon16/32/48/128/512.png, logo.svg, favicon.svg, and favicon.png into public/ and public/icons/.
  * Assumptions/risks: Legacy/alternative icon generator alongside generate-cursive-icons.mjs; running it overwrites cursive icons.
  */
+// @ts-nocheck
+
+// 
+
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';

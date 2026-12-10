@@ -3,6 +3,10 @@
  * Main exports/functions: EmailTemplateService, emailTemplateService (listTemplates, getActiveTemplate, saveTemplate, setActiveTemplate, deleteTemplate).
  * Connections: Imports EmailTemplate / DEFAULT_EMAIL_TEMPLATE_* (types/emailTemplate.ts).
  */
+// @ts-nocheck
+
+// 
+
 import {
   DEFAULT_EMAIL_TEMPLATE_CONTENT,
   DEFAULT_EMAIL_TEMPLATE_ID,

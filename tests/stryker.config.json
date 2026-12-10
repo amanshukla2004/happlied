@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "tests/vitest.stryker.config.ts",
+    "related": false
+  },
+  "mutate": [
+    "extension/src/utils/csvExport.ts"
+  ],
+  "ignorePatterns": [".stryker-tmp", "tests/.stryker-tmp", "tests/e2e", "tests/fixtures", "extension/dist", "extension/tests", "audit-tests", "scratch"],
+  "disableTypeChecks": false,
+  "reporters": ["clear-text", "progress"],
+  "coverageAnalysis": "perTest",
+  "tempDirName": ".stryker-tmp"
+}

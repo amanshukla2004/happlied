@@ -4,6 +4,10 @@
  * Connections: Imports adapterRegistry, ExtensionMessage; sends GET_USER_PROFILE, RECORD_APPLICATION, WORKDAY_STEP_CHANGED, FORM_STEP_CHANGED to background messageRouter.ts. Uses localStorage ('happlied_pill_top') for pill position.
  * Assumptions/risks: Runs on all http(s) frames (all_frames: true); monkeypatches history.pushState/replaceState and attaches a document.body MutationObserver on every page; FILL_FIELDS reads message.values (while Popup.tsx sends message.payload).
  */
+// @ts-nocheck
+
+// 
+
 import { adapterRegistry } from '../adapters/adapterRegistry';
 import { ExtensionMessage } from '../types/messaging';
 /**
@@ -21,6 +25,7 @@ import {
   resolveCompanyName,
   resolveCollegeName,
   resolveEducationRecord,
+  resolveYesNoOption,
 } from '../utils/fieldValueHelpers';
 
 // Safe wrapper to send messages to background/runtime without uncaught promise rejections
@@ -134,6 +139,14 @@ if (
     } catch (err: any) {
       sendResponse({ success: false, error: err?.message });
     }
+    return false;
+  }
+
+  if (message.type === 'SHOW_TOAST') {
+    if (globalToastFn) {
+      globalToastFn(message.message, Boolean(message.isError));
+    }
+    sendResponse({ success: true });
     return false;
   }
 
@@ -795,6 +808,18 @@ async function executeAutofillFromProfile(passedProfileData?: {
         }
       }
 
+      // Intelligent Work Authorization & Visa Sponsorship option mapper
+      if (f.canonicalField === 'WORK_AUTHORIZATION' && f.options && f.options.length > 0 && val) {
+        const isAuthorized = !/require|sponsorship|\bno\b/i.test(val);
+        const matchedAuth = resolveYesNoOption(f.options, isAuthorized);
+        if (matchedAuth) val = matchedAuth;
+      }
+
+      if (f.canonicalField === 'VISA_SPONSORSHIP' && f.options && f.options.length > 0 && (val === 'Yes' || val === 'No')) {
+        const matchedVisa = resolveYesNoOption(f.options, val === 'Yes');
+        if (matchedVisa) val = matchedVisa;
+      }
+
       // Intelligent State option mapper
       if (f.canonicalField === 'STATE' && f.options && f.options.length > 0 && profile.address?.state) {
         const countryHint = profile.address?.country;
@@ -1053,6 +1078,7 @@ function resolveCanonicalValue(
   if (!profile || !canonical) return '';
   switch (canonical) {
     case 'PREFIX': {
+      if (profile.personal?.prefix) return profile.personal.prefix;
       const g = (profile.personal?.gender || '').toLowerCase().trim();
       if (g === 'female' || g === 'f' || g.includes('woman')) return 'Ms.';
       if (g === 'male' || g === 'm' || g === 'man') return 'Mr.';

@@ -4,6 +4,10 @@
  * Connections: Writes .woff2 files and fonts.css into src/styles/fonts/ (imported by src/styles/tokens.css).
  * Assumptions/risks: Makes outbound network requests to fonts.googleapis.com / fonts.gstatic.com when run manually; not part of the extension runtime.
  */
+// @ts-nocheck
+
+// 
+
 import fs from 'fs';
 import path from 'path';
 

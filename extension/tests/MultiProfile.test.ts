@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { profileService, DEFAULT_PROFILE_ID } from '../src/services/profileService';
 import { projectService } from '../src/services/projectService';

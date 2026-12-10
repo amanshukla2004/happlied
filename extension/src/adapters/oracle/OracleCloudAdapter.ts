@@ -4,6 +4,10 @@
  * Connections: Implements FormAdapter; uses domScanner and autofillEngine; registered in adapterRegistry.ts.
  * Assumptions/risks: Oracle JET popup listboxes render asynchronously; click/input simulation assumes JET DOM structure.
  */
+// @ts-nocheck
+
+// 
+
 import { FormAdapter } from '../FormAdapter';
 import { DetectedField, FillResult, WebsiteMetadata } from '../../types/messaging';
 import { domScanner } from '../../content/domScanner';

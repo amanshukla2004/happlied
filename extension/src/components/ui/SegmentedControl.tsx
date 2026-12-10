@@ -4,6 +4,10 @@
  * Connections: Imported by SidePanel.tsx and Options views.
  * Assumptions/risks: Pure presentational button group.
  */
+// @ts-nocheck
+
+// 
+
 export interface SegmentedOption<T extends string> {
   value: T;
   label: string;

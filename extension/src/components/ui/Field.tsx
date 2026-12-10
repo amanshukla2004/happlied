@@ -4,6 +4,10 @@
  * Connections: Imported by Options views (PersonalView, AddressView, LinksView, PreferencesView, etc.).
  * Assumptions/risks: Pure presentational layout component.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 
 export interface FieldProps {

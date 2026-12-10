@@ -11,7 +11,7 @@
  */
 export function escapeCsvCell(val?: string | null): string {
   const str = String(val ?? '');
-  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  const safe = /^\s*[=+\-@\t\r]/.test(str) ? `'${str}` : str;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 

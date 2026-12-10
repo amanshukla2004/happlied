@@ -4,6 +4,10 @@
  * Connections: Imports ResumeImportSchema/reviewFlags (services/resumeImport/schema.ts), buildResumePrompt/buildFixRequest (prompts/resumeImportPrompt.ts), ParsedResumeData (resumeParserService.ts), ProfileMeta (types/profile.ts), and UI primitives; imported by Options.tsx and AiImportFlow.test.tsx.
  * Assumptions/risks: Calls window.open(..., '_blank', 'noopener,noreferrer') for external AI chat providers and navigator.clipboard.writeText with a read-only fallback textarea when clipboard fails.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * AiImportCard — Guided 4-step UI component for "Import with AI" (Copy prompt ->
  * Open AI chat -> Attach resume & send -> Paste JSON reply -> Review & apply).

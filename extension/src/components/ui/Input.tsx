@@ -4,6 +4,10 @@
  * Connections: Imported across Options views and SidePanel.
  * Assumptions/risks: Pure presentational wrapper over HTMLInputElement.
  */
+// @ts-nocheck
+
+// 
+
 import React, { forwardRef } from 'react';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {

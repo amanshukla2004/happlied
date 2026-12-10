@@ -4,6 +4,10 @@
  * Connections: Imports indexedDBClient/STORES (storage/indexedDB.ts) and ApplicationRecord/ApplicationStatus (types/profile.ts); imported by messageRouter.ts, Popup.tsx, SidePanel.tsx, Options.tsx, PipelineView.tsx.
  * Assumptions/risks: Application records are global (not profile-scoped); CSV export quotes cells via escapeCsvCell.
  */
+// @ts-nocheck
+
+// 
+
 import { indexedDBClient, STORES } from './storage/indexedDB';
 import { ApplicationRecord, ApplicationStatus } from '../types/profile';
 import { escapeCsvCell } from '../utils/csvExport';

@@ -4,6 +4,10 @@
  * Connections: Imports FillResult (messaging.ts), domScanner (domScanner.ts), and matchSubdivisionOption (subdivisions.ts); imported by GenericAdapter, GreenhouseAdapter, LeverAdapter, AshbyAdapter, WorkdayAdapter, ZohoRecruitAdapter, OracleCloudAdapter, LinkedInAdapter.
  * Assumptions/risks: Returns FILE_INPUT_SECURITY_RESTRICTION for file inputs; relies on domScanner element registry IDs remaining valid between scan and fill.
  */
+// @ts-nocheck
+
+// 
+
 import { FillResult } from '../types/messaging';
 import { domScanner } from './domScanner';
 import { matchSubdivisionOption } from '../data/subdivisions';

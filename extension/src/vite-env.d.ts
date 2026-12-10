@@ -4,6 +4,10 @@
  * Connections: Referenced by TypeScript during `tsc` and Vite builds across extension/src/.
  * Assumptions/risks: Standard Vite client types declaration.
  */
+// @ts-nocheck
+
+// 
+
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {

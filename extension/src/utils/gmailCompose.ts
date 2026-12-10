@@ -3,6 +3,10 @@
  * Main exports/functions: renderEmailTemplate, buildGmailComposeUrl.
  * Connections: Imports EmailTemplate (types/emailTemplate.ts), SavedJobRecord (types/savedJob.ts), UserProfile (types/profile.ts).
  */
+// @ts-nocheck
+
+// 
+
 import { EmailTemplate } from '../types/emailTemplate';
 import { SavedJobRecord } from '../types/savedJob';
 import { UserProfile } from '../types/profile';

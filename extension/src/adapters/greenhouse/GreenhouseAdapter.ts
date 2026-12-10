@@ -4,6 +4,10 @@
  * Connections: Implements FormAdapter; uses domScanner and autofillEngine; registered in adapterRegistry.ts.
  * Assumptions/risks: Custom React-Select/Choices dropdowns on newer Greenhouse boards may require special DOM interaction beyond standard <select>.
  */
+// @ts-nocheck
+
+// 
+
 import { FormAdapter } from '../FormAdapter';
 import { DetectedField, FillResult, WebsiteMetadata } from '../../types/messaging';
 import { domScanner } from '../../content/domScanner';

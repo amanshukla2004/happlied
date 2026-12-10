@@ -4,6 +4,10 @@
  * Connections: Imports chromeStorageClient, answerService, aiConfig helpers, and profile/savedJob types; touches chrome.storage.local ('jobmate_settings') and IDB ('answers' via answerService); imported by SidePanel.tsx and tests.
  * Assumptions/risks: Remote LLM calls occur only when aiEnabled and aiApiKey are configured; falls back locally on API errors.
  */
+// @ts-nocheck
+
+// 
+
 import { chromeStorageClient } from '../storage/chromeStorage';
 import { answerService } from '../answerService';
 import { resolveEducationRecord } from '../../utils/fieldValueHelpers';

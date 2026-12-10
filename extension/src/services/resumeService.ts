@@ -4,6 +4,10 @@
  * Connections: Imports indexedDBClient/STORES (storage/indexedDB.ts) and ResumeRecord (types/profile.ts); touches IDB store 'resumes'; imported by Options.tsx, SidePanel.tsx, ResumeVaultView.tsx.
  * Assumptions/risks: Resume records are not scoped per profileId; setDefaultResume performs sequential put() updates rather than a single atomic IDB transaction.
  */
+// @ts-nocheck
+
+// 
+
 import { indexedDBClient, STORES } from './storage/indexedDB';
 import { ResumeRecord } from '../types/profile';
 

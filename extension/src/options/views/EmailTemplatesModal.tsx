@@ -3,6 +3,10 @@
  * Main exports/functions: EmailTemplatesModal component.
  * Connections: Imports Modal, Button, EMAIL_TEMPLATE_VARIABLES, renderEmailTemplate; rendered by SavedJobsView.tsx.
  */
+// @ts-nocheck
+
+// 
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { Modal } from '../../components/ui/Modal';

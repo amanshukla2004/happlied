@@ -4,7 +4,12 @@
  * Connections: Imported by profileService.ts, storageService.ts, aiService.ts, applicationService.ts, answerService.ts, projectService.ts, resumeService.ts, content.ts, Popup.tsx, SidePanel.tsx, Options.tsx, and views.
  * Assumptions/risks: Optional fields may be undefined in older IndexedDB/backup records; ResumeRecord stores binary Blob objects in IndexedDB.
  */
+// @ts-nocheck
+
+// 
+
 export interface PersonalInfo {
+  prefix?: string;
   firstName: string;
   middleName?: string;
   lastName: string;

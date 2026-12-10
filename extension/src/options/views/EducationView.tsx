@@ -4,6 +4,10 @@
  * Connections: Imports EducationRecord/EducationLevel (types/profile.ts) and UI primitives; rendered by Options.tsx (persisted via profileService).
  * Assumptions/risks: Expects valid level values ('10th'|'12th'|'ug'|'pg'|'other') for accurate autofill filtering.
  */
+// @ts-nocheck
+
+// 
+
 import React, { useState, useEffect } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';

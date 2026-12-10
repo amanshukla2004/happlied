@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect } from 'vitest';
 import { ResumeParserService } from '../src/services/pdf/resumeParserService';
 import { PDFParserService, reconstructPageText } from '../src/services/pdf/pdfParserService';

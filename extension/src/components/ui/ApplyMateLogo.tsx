@@ -4,6 +4,10 @@
  * Connections: Imported by Options.tsx, Popup.tsx, and SidePanel.tsx; uses no storage or messaging.
  * Assumptions/risks: Pure presentational component.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 
 /**

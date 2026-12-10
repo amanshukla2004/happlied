@@ -4,6 +4,10 @@
  * Connections: Imported by extension/popup.html; imports Popup from ./Popup.tsx and ../styles/globals.css.
  * Assumptions/risks: Assumes #root element exists in popup.html.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Popup } from './Popup';

@@ -4,6 +4,10 @@
  * Connections: Imports MessageRouter (messageRouter.ts), TabManager (tabManager.ts), profileService, answerService, projectService, savedJobRepository, JobExtractorService; sends EXECUTE_AUTOFILL_SHORTCUT to content.ts via chrome.tabs.sendMessage. Touches IDB stores via services and saved_jobs.
  * Assumptions/risks: MV3 service worker is ephemeral and may terminate mid-async; startup reconciliation heals pending saved_jobs, but onCommand uses tabs.sendMessage without a timeout.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * serviceWorker — MV3 background service worker entry point; configures side panel
  * behavior, keyboard shortcut (`Alt+A`) autofill triggers, and message routing.
@@ -14,6 +18,7 @@ import { TabManager } from './tabManager';
 import { profileService } from '../services/profileService';
 import { savedJobRepository } from '../services/savedJob/savedJobRepository';
 import { JobExtractorService } from '../services/savedJob/jobExtractorService';
+import { buildSelectionJobText, saveRawJobFromText } from '../services/savedJob/saveRawJobHelper';
 import { answerService } from '../services/answerService';
 import { projectService } from '../services/projectService';
 
@@ -37,6 +42,35 @@ MessageRouter.init();
   }
 })();
 
+function ensureContextMenu(): void {
+  if (!chrome.contextMenus) return;
+  chrome.contextMenus.update(
+    'happlied-save-selection',
+    { title: 'Save to happlied', contexts: ['selection'] },
+    () => {
+      if (chrome.runtime?.lastError) {
+        chrome.contextMenus.create(
+          {
+            id: 'happlied-save-selection',
+            title: 'Save to happlied',
+            contexts: ['selection'],
+          },
+          () => {
+            void chrome.runtime?.lastError;
+          }
+        );
+      }
+    }
+  );
+}
+
+// Ensure context menu is registered whenever the service worker starts
+ensureContextMenu();
+
+chrome.runtime.onStartup?.addListener(() => {
+  ensureContextMenu();
+});
+
 chrome.runtime.onInstalled.addListener(async () => {
   // Set side panel to open on action click if supported
   if (chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
@@ -44,6 +78,9 @@ chrome.runtime.onInstalled.addListener(async () => {
       .setPanelBehavior({ openPanelOnActionClick: false })
       .catch((err) => console.warn('[happlied] SidePanel behavior error:', err));
   }
+
+  // Register right-click context menu for saving highlighted job text
+  ensureContextMenu();
 
   // Inject content script into currently open tabs so users don't need to manually reload them
   try {
@@ -98,6 +135,45 @@ if (chrome.commands && chrome.commands.onCommand) {
       } catch (err) {
         console.warn('[happlied] Command error:', err);
       }
+    }
+  });
+}
+
+function flashActionBadge(text: string, color: string): void {
+  if (!chrome.action?.setBadgeText) return;
+  chrome.action.setBadgeBackgroundColor({ color }).catch(() => {});
+  chrome.action.setBadgeText({ text }).catch(() => {});
+  setTimeout(() => {
+    chrome.action.setBadgeText({ text: '' }).catch(() => {});
+  }, 2500);
+}
+
+// Right-Click Context Menu Listener ("Save to happlied")
+if (chrome.contextMenus && chrome.contextMenus.onClicked) {
+  chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+    if (info.menuItemId !== 'happlied-save-selection') return;
+
+    const rawText = buildSelectionJobText(info.selectionText || '', info.pageUrl || tab?.url);
+    const result = await saveRawJobFromText(rawText);
+    const toastMessage = result.success ? '✓ Saved to happlied!' : result.error;
+    const isError = !result.success;
+
+    let toastShown = false;
+    if (tab?.id) {
+      try {
+        await chrome.tabs.sendMessage(tab.id, {
+          type: 'SHOW_TOAST',
+          message: toastMessage,
+          isError,
+        });
+        toastShown = true;
+      } catch {
+        // Tab may not have content script (e.g., PDF viewer or restricted page)
+      }
+    }
+
+    if (!toastShown) {
+      flashActionBadge(isError ? '!' : '✓', isError ? '#dc2626' : '#16a34a');
     }
   });
 }

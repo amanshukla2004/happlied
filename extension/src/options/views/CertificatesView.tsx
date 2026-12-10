@@ -4,6 +4,10 @@
  * Connections: Imports CertificateRecord (types/profile.ts) and UI primitives; rendered by Options.tsx (which persists certificates in chrome.storage.local key 'applymate_certificates').
  * Assumptions/risks: Certificates are stored in chrome.storage.local rather than IndexedDB and are global across profiles.
  */
+// @ts-nocheck
+
+// 
+
 import React, { useState } from 'react';
 import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';

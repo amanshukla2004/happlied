@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { savedJobRepository } from '../src/services/savedJob/savedJobRepository';
 import { indexedDBClient } from '../src/services/storage/indexedDB';

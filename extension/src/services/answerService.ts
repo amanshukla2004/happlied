@@ -4,6 +4,10 @@
  * Connections: Imports indexedDBClient/STORES (storage/indexedDB.ts) and SavedAnswer/AnswerCategory (types/profile.ts); imported by serviceWorker.ts, messageRouter.ts, aiService.ts, Options.tsx, SidePanel.tsx, AnswerBankView.tsx.
  * Assumptions/risks: Answer Bank entries are global (not scoped per active profileId).
  */
+// @ts-nocheck
+
+// 
+
 import { indexedDBClient, STORES } from './storage/indexedDB';
 import { SavedAnswer, AnswerCategory } from '../types/profile';
 

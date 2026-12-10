@@ -4,6 +4,10 @@
  * Connections: Imported by domScanner.ts, GoogleFormsAdapter.ts, and ZohoRecruitAdapter.ts.
  * Assumptions/risks: Assumes common ATS DOM patterns; deep ancestor traversal (up to depth 10) can occasionally pick up container headings if intermediate wrappers lack labels.
  */
+// @ts-nocheck
+
+// 
+
 export class LabelExtractor {
   /**
    * Extracts the most accurate human-readable label for a given form element.

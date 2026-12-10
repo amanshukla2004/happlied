@@ -46,10 +46,17 @@ coverage/
 .vitest/
 **/.vitest/
 test-results/
+**/test-results/
 playwright-report/
+**/playwright-report/
 blob-report/
+**/blob-report/
 playwright/.cache/
 .nyc_output/
+.stryker-tmp/
+**/.stryker-tmp/
+**/stryker-setup-*.js
+reports/mutation/
 
 # ------------------------------------------------------------------------------
 # Logs & Process Outputs

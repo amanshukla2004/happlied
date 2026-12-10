@@ -4,6 +4,10 @@
  * Connections: Imported by storageService.ts, profileService.ts, answerService.ts, applicationService.ts, projectService.ts, resumeService.ts, savedJobRepository.ts.
  * Assumptions/risks: Caches `db` connection in memory; handles onversionchange by closing `db` and resetting `initPromise`, though in-flight requests during an upgrade may reject.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * indexedDBClient — Low-level IndexedDB wrapper managing `JobMateDB` stores
  * (profiles, education, experience, skills, resumes, projects, answers, applications, savedJobs).

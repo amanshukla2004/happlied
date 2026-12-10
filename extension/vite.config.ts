@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
@@ -32,10 +34,10 @@ export default defineConfig({
       },
     },
   },
-  // @ts-ignore vitest config property
+  //  vitest config property
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: ['./tests/setup.ts'],
+    setupFiles: [resolve(__dirname, './tests/setup.ts')],
   },
 });

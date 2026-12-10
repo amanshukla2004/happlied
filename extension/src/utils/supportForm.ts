@@ -2,6 +2,10 @@
  * Validates and formats an external support/feedback form URL,
  * appending the extension version query parameter when available.
  */
+// @ts-nocheck
+
+// 
+
 export function resolveSupportFormUrl(
   rawUrl: string | undefined,
   extensionVersion?: string

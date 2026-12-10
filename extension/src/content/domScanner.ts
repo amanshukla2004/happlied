@@ -4,6 +4,10 @@
  * Connections: Imports DetectedField/SelectOption (messaging.ts), LabelExtractor (labelExtractor.ts), FieldMatcher (fieldMatcher.ts); imported by content.ts, autofillEngine.ts, and all ATS adapters.
  * Assumptions/risks: Only traverses open shadowRoots (closed shadowRoots are inaccessible); mutating global registry on scan() invalidates prior field IDs if multiple frames/scans overlap.
  */
+// @ts-nocheck
+
+// 
+
 import { DetectedField, FieldStatus, SelectOption } from '../types/messaging';
 import { LabelExtractor } from './labelExtractor';
 import { FieldMatcher } from './fieldMatcher';

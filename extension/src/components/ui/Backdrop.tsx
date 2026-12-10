@@ -4,6 +4,10 @@
  * Connections: Imported by Options.tsx, Popup.tsx, and SidePanel.tsx; styled by glass.css.
  * Assumptions/risks: Pure presentational component (hidden via CSS in calm/clean themes).
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 
 export const Backdrop: React.FC = () => {

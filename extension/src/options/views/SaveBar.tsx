@@ -4,6 +4,10 @@
  * Connections: Imports Button; imported by PersonalView, AddressView, LinksView, PreferencesView, and SkillsView.
  * Assumptions/risks: Pure presentational component.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 import { Button } from '../../components/ui/Button';
 

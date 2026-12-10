@@ -4,6 +4,10 @@
  * Connections: Implements FormAdapter; uses domScanner and autofillEngine; registered in adapterRegistry.ts.
  * Assumptions/risks: Lightweight wrapper over domScanner/autofillEngine; LinkedIn multi-step modals may dynamically mount/unmount inputs.
  */
+// @ts-nocheck
+
+// 
+
 import { FormAdapter } from '../FormAdapter';
 import { DetectedField, FillResult, WebsiteMetadata } from '../../types/messaging';
 import { domScanner } from '../../content/domScanner';

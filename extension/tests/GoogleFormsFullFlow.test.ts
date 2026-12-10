@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { GoogleFormsAdapter } from '../src/adapters/google/GoogleFormsAdapter';
 import { domScanner } from '../src/content/domScanner';

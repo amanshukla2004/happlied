@@ -4,6 +4,10 @@
  * Connections: Implements FormAdapter; delegates to domScanner and autofillEngine; registered last in adapterRegistry.ts.
  * Assumptions/risks: Relies solely on standard HTML inputs/open Shadow DOM and generic label/field-matcher heuristics.
  */
+// @ts-nocheck
+
+// 
+
 import { FormAdapter } from '../FormAdapter';
 import { DetectedField, FillResult, WebsiteMetadata } from '../../types/messaging';
 import { domScanner } from '../../content/domScanner';

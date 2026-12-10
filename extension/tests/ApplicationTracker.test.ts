@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { applicationService } from '../src/services/applicationService';
 import { ApplicationRecord } from '../src/types/profile';

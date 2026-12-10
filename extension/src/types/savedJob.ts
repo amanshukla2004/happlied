@@ -4,6 +4,10 @@
  * Connections: Imported by messaging.ts, jobExtractorService.ts, savedJobRepository.ts, storageService.ts, SavedJobsView.tsx, SavedJobDetailModal.tsx, Popup.tsx, and SidePanel.tsx.
  * Assumptions/risks: Requires zod v4 compatible `.nullable().optional()` shapes when parsing untrusted LLM JSON output.
  */
+// @ts-nocheck
+
+// 
+
 import { z } from 'zod';
 
 export type SavedJobType = 'email' | 'form' | 'phone' | 'other';

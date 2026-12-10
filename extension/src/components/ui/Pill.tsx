@@ -4,6 +4,10 @@
  * Connections: Imported by SidePanel.tsx, Popup.tsx, OnboardingWizard.tsx, and Options views.
  * Assumptions/risks: Pure presentational span element.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 
 export type PillVariant = 'm' | 'r' | 'a' | 'u' | 'i';

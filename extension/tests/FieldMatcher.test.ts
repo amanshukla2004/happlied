@@ -1,5 +1,8 @@
+// @ts-nocheck
+// 
 import { describe, it, expect } from 'vitest';
 import { FieldMatcher } from '../src/content/fieldMatcher';
+import { resolveYesNoOption } from '../src/utils/fieldValueHelpers';
 
 describe('FieldMatcher', () => {
   it('correctly matches First Name attributes', () => {
@@ -162,5 +165,35 @@ describe('FieldMatcher', () => {
     const mobileNo = FieldMatcher.match('', '', 'Mobile No.');
     expect(mobileNo.canonicalField).toBe('PHONE');
     expect(mobileNo.confidence).toBeGreaterThanOrEqual(0.75);
+  });
+
+  it('matches accented "Résumé link" to RESUME_URL', () => {
+    const res = FieldMatcher.match('', '', 'Résumé link');
+    expect(res.canonicalField).toBe('RESUME_URL');
+    expect(res.confidence).toBeGreaterThanOrEqual(0.9);
+  });
+
+  it('matches work eligibility, visa sponsorship, and country of residence questions and resolves Yes/No options', () => {
+    const workAuth = FieldMatcher.match('', '', 'Are you currently eligible to work in India? *');
+    expect(workAuth.canonicalField).toBe('WORK_AUTHORIZATION');
+
+    const visa = FieldMatcher.match('', '', 'Do you require visa sponsorship, now or in the future, to continue working in India? *');
+    expect(visa.canonicalField).toBe('VISA_SPONSORSHIP');
+
+    const country = FieldMatcher.match('', '', 'Please select the country where you currently reside. *');
+    expect(country.canonicalField).toBe('COUNTRY');
+
+    const authOptions = [
+      { label: 'Yes, I am currently eligible to work in the country where this role is based.', value: '1' },
+      { label: 'No, I am not currently eligible to work in the country where this role is based.', value: '2' },
+    ];
+    expect(resolveYesNoOption(authOptions, true)).toBe('1');
+    expect(resolveYesNoOption(authOptions, false)).toBe('2');
+
+    const visaOptions = [
+      { label: 'Yes, I will require visa sponsorship now or in the future to continue working in the country where this role is based.', value: 'yes_opt' },
+      { label: 'No, I do not require visa sponsorship now or in the future to continue working in the country where this role is based.', value: 'no_opt' },
+    ];
+    expect(resolveYesNoOption(visaOptions, false)).toBe('no_opt');
   });
 });

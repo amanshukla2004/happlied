@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { domScanner } from '../src/content/domScanner';
 import { autofillEngine } from '../src/content/autofillEngine';

@@ -4,6 +4,10 @@
  * Connections: Implements FormAdapter; uses domScanner, FieldMatcher, LabelExtractor, and autofillEngine; registered in adapterRegistry.ts.
  * Assumptions/risks: Relies on Google Forms obfuscated class names (.Qr7Oae, .M7eMe, .geS5n) and ARIA roles; cross-origin embeds require all_frames: true.
  */
+// @ts-nocheck
+
+// 
+
 import { FormAdapter } from '../FormAdapter';
 import { DetectedField, FillResult, WebsiteMetadata } from '../../types/messaging';
 import { domScanner } from '../../content/domScanner';

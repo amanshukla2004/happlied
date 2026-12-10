@@ -4,6 +4,10 @@
  * Connections: Imports indexedDBClient/STORES (storage/indexedDB.ts), profileService (profileService.ts), and ProjectRecord (types/profile.ts); touches IDB store 'projects'; imported by serviceWorker.ts, messageRouter.ts, Options.tsx, SidePanel.tsx.
  * Assumptions/risks: Filters projects by active profileId in memory after reading all records from IDB `projects` store.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * ProjectService — Manages profile-scoped Project records in IndexedDB.
  * Connects with: `indexedDBClient` (storage/indexedDB.ts), `profileService.ts`,

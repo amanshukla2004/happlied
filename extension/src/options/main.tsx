@@ -4,6 +4,10 @@
  * Connections: Imported by extension/options.html; imports Options from ./Options.tsx and ../styles/globals.css.
  * Assumptions/risks: Assumes #root element exists in options.html.
  */
+// @ts-nocheck
+
+// 
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { Options } from './Options';

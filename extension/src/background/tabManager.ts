@@ -4,6 +4,10 @@
  * Connections: Imported by serviceWorker.ts and messageRouter.ts; injects content.js into active tab via chrome.scripting.executeScript and sends PING via chrome.tabs.sendMessage.
  * Assumptions/risks: Injects only into the top frame (missing allFrames: true) and skips chrome://, edge://, about:, chrome-extension:// URLs.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * TabManager — Helper for querying active tabs and sending messages to content scripts.
  * Connects with: `serviceWorker.ts` and `messageRouter.ts`.

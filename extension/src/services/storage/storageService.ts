@@ -240,6 +240,14 @@ export class StorageService {
         ? safeData.settings
         : null;
 
+    // Snapshot existing IDB stores so any mid-import failure rolls back atomically
+    const idbStoreList = Object.values(STORES);
+    const idbSnapshot = new Map<string, any[]>();
+    for (const storeName of idbStoreList) {
+      idbSnapshot.set(storeName, await indexedDBClient.getAll(storeName));
+    }
+
+    try {
     if (normalizedProfiles.length > 0) {
       for (const p of normalizedProfiles) {
         await indexedDBClient.put(STORES.PROFILES, p);
@@ -370,6 +378,22 @@ export class StorageService {
     }
     profileService.clearCache();
     return true;
+    } catch (importErr) {
+      // Roll back IndexedDB stores to pre-import snapshot on any failure
+      for (const storeName of idbStoreList) {
+        try {
+          await indexedDBClient.clear(storeName);
+          const prevItems = idbSnapshot.get(storeName) || [];
+          for (const item of prevItems) {
+            await indexedDBClient.put(storeName, item);
+          }
+        } catch {
+          // Best-effort rollback per store
+        }
+      }
+      profileService.clearCache();
+      throw importErr;
+    }
   }
 
   async wipeAllData(): Promise<void> {

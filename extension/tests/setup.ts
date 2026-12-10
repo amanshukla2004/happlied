@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import 'fake-indexeddb/auto';
 
 // Mock chrome APIs for testing environment

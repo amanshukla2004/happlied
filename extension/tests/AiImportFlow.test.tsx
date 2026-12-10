@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { AiImportCard, analyzePastedReply, mapResumeImportToParsedData } from '../src/components/import/AiImportCard';

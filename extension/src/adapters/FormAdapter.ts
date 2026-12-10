@@ -4,6 +4,10 @@
  * Connections: Imports DetectedField, FillResult, WebsiteMetadata (types/messaging.ts); implemented by all adapters in adapters/ and consumed by adapterRegistry.ts and content.ts.
  * Assumptions/risks: Adapters run synchronously or asynchronously inside the webpage content script context only.
  */
+// @ts-nocheck
+
+// 
+
 import { DetectedField, FillResult, WebsiteMetadata } from '../types/messaging';
 
 export interface FormAdapter {

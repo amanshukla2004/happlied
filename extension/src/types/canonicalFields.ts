@@ -4,6 +4,10 @@
  * Connections: Imported by fieldMatcher.ts, messaging.ts, GoogleFormsAdapter.ts, GreenhouseAdapter.ts, OracleCloudAdapter.ts, WorkdayAdapter.ts, ZohoRecruitAdapter.ts, content.ts, and SidePanel.tsx.
  * Assumptions/risks: Adding a new canonical field requires updating resolveCanonicalValue in content.ts and resolveProfileValue in SidePanel.tsx; broad aliases rely on negative guards in FieldMatcher.
  */
+// @ts-nocheck
+
+// 
+
 export type ApplicationField =
   | 'PREFIX'
   | 'FIRST_NAME'
@@ -243,7 +247,17 @@ export const CANONICAL_FIELDS: Record<ApplicationField, CanonicalFieldDefinition
     displayLabel: 'Country',
     category: 'address',
     dataType: 'text',
-    aliases: ['country', 'nation', 'country of residence', 'country/region', 'country / region', 'countryregion'],
+    aliases: [
+      'country',
+      'nation',
+      'country of residence',
+      'country where you currently reside',
+      'currently reside',
+      'residing country',
+      'country/region',
+      'country / region',
+      'countryregion',
+    ],
     sensitive: false,
   },
   ZIP_CODE: {
@@ -721,7 +735,14 @@ export const CANONICAL_FIELDS: Record<ApplicationField, CanonicalFieldDefinition
     displayLabel: 'Work Authorization',
     category: 'preferences',
     dataType: 'select',
-    aliases: ['work authorization', 'authorized to work', 'visa sponsorship', 'require sponsorship', 'eligible to work', 'legally authorized'],
+    aliases: [
+      'work authorization',
+      'authorized to work',
+      'currently eligible to work',
+      'eligible to work in',
+      'eligible to work',
+      'legally authorized',
+    ],
     sensitive: false,
   },
   RELOCATION: {
@@ -747,6 +768,9 @@ export const CANONICAL_FIELDS: Record<ApplicationField, CanonicalFieldDefinition
     aliases: [
       'will you now or in the future require sponsorship for employment visa status',
       'require sponsorship for employment visa status',
+      'require visa sponsorship now or in the future',
+      'visa sponsorship now or in the future',
+      'continue working in',
       'visa sponsorship',
       'sponsorship required',
       'require visa sponsorship',

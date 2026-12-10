@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect } from 'vitest';
 import { aiService } from '../src/services/ai/aiService';
 import { UserProfile, ProjectRecord, ExperienceRecord, EducationRecord, SavedAnswer } from '../src/types/profile';

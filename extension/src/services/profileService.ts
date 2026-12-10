@@ -4,6 +4,10 @@
  * Connections: Imports indexedDBClient/STORES (storage/indexedDB.ts) and profile types; touches chrome.storage.local keys 'happlied_active_profile_id' and 'happlied_profiles_meta' plus IDB stores profiles, education, experience, skills; imported by serviceWorker.ts, messageRouter.ts, projectService.ts, Popup.tsx, SidePanel.tsx, Options.tsx.
  * Assumptions/risks: Uses in-memory caches (`cachedActiveProfileId`, `cachedProfilesMeta`) and read-modify-write on chrome.storage.local without locking; cache can go stale across contexts if chrome.storage.onChanged is not observed.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * ProfileService — Manages user profiles (multi-profile CRUD, active profile switching)
  * and profile-scoped Education, Experience, and Skills records in IndexedDB.

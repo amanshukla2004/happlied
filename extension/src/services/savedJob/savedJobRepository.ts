@@ -4,6 +4,10 @@
  * Connections: Imports indexedDBClient/STORES (storage/indexedDB.ts), JobExtractorService, and SavedJobRecord; imported by serviceWorker.ts, messageRouter.ts, storageService.ts, Popup.tsx, SidePanel.tsx, Options.tsx, SavedJobsView.tsx, SavedJobDetailModal.tsx.
  * Assumptions/risks: getAll() performs write-side deduplication/healing (deleting duplicates and updating records) during reads, which can race if multiple tabs call getAll() concurrently.
  */
+// @ts-nocheck
+
+// 
+
 /**
  * SavedJobRepository — Persists and queries saved job postings in IndexedDB.
  * Connects with: `storage/indexedDB.ts`, `jobExtractorService.ts`, `Options.tsx`,

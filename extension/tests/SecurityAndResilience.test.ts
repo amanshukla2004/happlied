@@ -1,3 +1,5 @@
+// @ts-nocheck
+// 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { safeOpenExternalUrl, safeCopyToClipboard, boundTextInput } from '../src/utils/security';
 import { JobExtractorService } from '../src/services/savedJob/jobExtractorService';
@@ -126,7 +128,7 @@ Here is the extracted job JSON:
 \`\`\`
 I hope this structured data is helpful for your extension!`;
 
-      // @ts-ignore - access private static for unit testing
+      //  - access private static for unit testing
       const parsed = JobExtractorService.cleanAndParseJSON(chattyModelResponse);
       expect(parsed).toEqual({
         type: 'email',

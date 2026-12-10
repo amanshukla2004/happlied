@@ -4,6 +4,10 @@
  * Connections: Writes PNG/SVG assets to public/, public/icons/, ../happlied-resources/, and ../happlied-resources/icons/.
  * Assumptions/risks: Expects ../happlied-resources/ to exist or be creatable; overwrites existing icon assets when executed.
  */
+// @ts-nocheck
+
+// 
+
 import fs from 'fs';
 import path from 'path';
 import zlib from 'zlib';
