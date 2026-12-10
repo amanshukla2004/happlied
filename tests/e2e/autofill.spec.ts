@@ -106,7 +106,7 @@ test('Lever ambiguous labels: does not put Personal Email into Reference Email o
   // Personal email must NOT be matched to reference_email
   expect(refEmailField?.canonicalField).not.toBe('EMAIL');
   // Current company must NOT be matched to previous_org
-  expect(prevOrgField?.canonicalField).not.toBe('COMPANY');
+  expect(prevOrgField?.canonicalField).not.toBe('COMPANY_NAME');
 
   await helperPage.close();
   await page.close();

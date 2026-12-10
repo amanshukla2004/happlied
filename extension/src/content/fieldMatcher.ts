@@ -123,8 +123,8 @@ export class FieldMatcher {
           }
         }
 
-        // Prevent current COMPANY from matching previous/former company fields
-        if (field === 'COMPANY') {
+        // Prevent current COMPANY_NAME from matching previous/former company fields
+        if (field === 'COMPANY_NAME') {
           const historicalRegex = /(?:^|[\s_-])(previous|former|past|prior)(?:$|[\s_-])/i;
           if (
             historicalRegex.test(label) ||

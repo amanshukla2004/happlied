@@ -190,8 +190,19 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
     );
   });
 
+  const PAGE_SIZE = 25;
+  const [currentPage, setCurrentPage] = useState(1);
+
   const allFilteredSelected =
     filteredJobs.length > 0 && filteredJobs.every((job) => selectedIds.has(job.id));
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedType, selectedStatus]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredJobs.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedJobs = filteredJobs.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const toggleSelectAll = () => {
     if (allFilteredSelected) {
@@ -689,7 +700,7 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
               </tr>
             </thead>
             <tbody>
-              {filteredJobs.map((job) => {
+              {paginatedJobs.map((job) => {
                 const categoryLabel = job.type ? job.type.toUpperCase() : 'OTHER';
                 let categoryBg = 'rgba(76, 69, 65, 0.08)';
                 let categoryColor = 'var(--text-secondary)';
@@ -998,6 +1009,45 @@ export const SavedJobsView: React.FC<SavedJobsViewProps> = ({
               })}
             </tbody>
           </table>
+          {filteredJobs.length > PAGE_SIZE && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '12px 16px',
+                borderTop: '1px solid var(--border)',
+                fontSize: '12.5px',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <span>
+                Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredJobs.length)} of{' '}
+                {filteredJobs.length}
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={safePage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </Button>
+                <span>
+                  Page {safePage} of {totalPages}
+                </span>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

@@ -8,7 +8,7 @@
 
 // 
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Modal } from '../../components/ui/Modal';
 import { ApplicationRecord, ApplicationStatus } from '../../types/profile';
@@ -137,6 +137,9 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
 
   const allItems: UnifiedPipelineItem[] = [...trackerItems, ...savedJobPipelineItems];
 
+  const PAGE_SIZE = 25;
+  const [currentPage, setCurrentPage] = useState(1);
+
   const filteredItems = allItems.filter((item) => {
     // Platform filter
     if (selectedPlatform !== 'All' && item.platform.toLowerCase() !== selectedPlatform.toLowerCase()) {
@@ -155,6 +158,14 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
       item.platform.toLowerCase().includes(q)
     );
   });
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, selectedPlatform, selectedStatus]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedItems = filteredItems.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const allFilteredSelected =
     filteredItems.length > 0 && filteredItems.every((item) => selectedIds.has(item.id));
@@ -554,7 +565,7 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
               </tr>
             </thead>
             <tbody>
-              {filteredItems.map((item) => {
+              {paginatedItems.map((item) => {
                 let statusBg = '#EAEBD9';
                 let statusText = '#166534';
                 let statusBorder = '#AEAC78';
@@ -775,6 +786,45 @@ export const PipelineView: React.FC<PipelineViewProps> = ({
               })}
             </tbody>
           </table>
+          {filteredItems.length > PAGE_SIZE && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '12px 16px',
+                borderTop: '1px solid var(--border)',
+                fontSize: '12.5px',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <span>
+                Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredItems.length)} of{' '}
+                {filteredItems.length}
+              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={safePage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                >
+                  Previous
+                </Button>
+                <span>
+                  Page {safePage} of {totalPages}
+                </span>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={safePage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
