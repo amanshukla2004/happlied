@@ -101,6 +101,9 @@ npm test
 
 # 4. Build production bundle (outputs to extension/dist/)
 npm run build
+
+# 5. Full release check (tests + build + manifest/bundle verification)
+npm run release:check
 ```
 
 **Load in Chrome:**
@@ -123,14 +126,18 @@ ApplyMate/
 │   │   ├── components/          # Shared UI components & OnboardingWizard
 │   │   ├── content/             # content.ts, domScanner.ts, labelExtractor.ts, fieldMatcher.ts, autofillEngine.ts
 │   │   ├── data/                # ISO 3166-2 country/state subdivision mappings
-│   │   ├── options/             # Full-page Dashboard (15 views)
+│   │   ├── options/             # Full-page Dashboard (19 sections)
 │   │   ├── popup/               # Extension Popup
 │   │   ├── services/            # aiService, resumeParserService, pdfParserService, jobExtractorService, storage/
 │   │   ├── sidepanel/           # 5-tab Chrome Side Panel
 │   │   ├── types/               # canonicalFields.ts, profile.ts, messaging.ts, savedJob.ts
 │   │   └── utils/               # security.ts (XSS/protocol/clipboard/input bounds)
 │   └── tests/                   # 27 Vitest suites (232 tests)
+├── tests/                       # Property-based (fast-check) & Playwright E2E tests
+├── playwright-suite/            # 10-spec Playwright UI & ATS adapter suite
+├── audit-tests/                 # Independent adversarial audit test suite
 ├── .env.example                 # Placeholder environment variables
+├── CHANGELOG.md
 ├── CONTRIBUTING.md
 └── LICENSE
 ```
