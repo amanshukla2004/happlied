@@ -2,7 +2,7 @@
 
 **A privacy-first, local-first AI job application assistant and career copilot for Chrome (Manifest V3).**
 
-[![Tests](https://img.shields.io/badge/tests-143%20passed-brightgreen)](#run-locally)
+[![Tests](https://img.shields.io/badge/tests-232%20passed-brightgreen)](#run-locally)
 [![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-blue)](#install-from-chrome-web-store)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -39,7 +39,7 @@ Job seekers waste hours re-typing identical personal, education, work experience
 * **5-Stage Client-Side Contextual RAG (`AIService`):**
   1. Deterministic profile, screener, compliance, technical MCQ, and multi-select skill checkbox resolution.
   2. Answer Bank token-similarity retrieval (`Jaccard + Overlap`).
-  3. Grounded prompt generation with optional BYOK **Groq (`llama-3.3-70b-versatile`)** or **Google Gemini (`gemini-1.5-flash`)**.
+  3. Grounded prompt generation with optional BYOK **Groq (`openai/gpt-oss-120b`)** or **Google Gemini (`gemini-2.5-flash`)**.
   4. On-device **Chrome Built-in AI (Gemini Nano)** fallback.
   5. Offline **STAR-framework local synthesizer** grounded in your actual projects and experience.
 * **Zero-Cloud PDF Resume Parser:** Extracts personal info, coding profiles (LeetCode, Codeforces, CodeChef, GFG, HackerRank), tiered education (`10th`, `12th`, `ug`, `pg`), experience, projects (with GitHub/live URLs), and categorized skills directly in the browser.
@@ -74,7 +74,7 @@ flowchart LR
     AI -.->|"Optional BYOK Only"| LLM["Groq / Gemini API"]
 ```
 
-For full details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+For full details, see [documentation/README.md](documentation/README.md) and [System Architecture](documentation/architecture/system-architecture.md).
 
 ---
 
@@ -96,7 +96,7 @@ cd happlied/extension
 # 2. Install dependencies
 npm install
 
-# 3. Run unit & integration tests (143 tests)
+# 3. Run unit & integration tests (232 tests)
 npm test
 
 # 4. Build production bundle (outputs to extension/dist/)
@@ -113,7 +113,7 @@ npm run build
 
 ```text
 ApplyMate/
-├── docs/                        # Architecture, Development, Privacy & Changelog docs
+├── documentation/               # Centralized Architecture, Features, Testing, Security & Release docs
 ├── extension/
 │   ├── public/                  # manifest.json & 16/32/48/128/512 PNG/SVG icons
 │   ├── scripts/                 # Release verification script (verifyRelease.js)
@@ -129,7 +129,7 @@ ApplyMate/
 │   │   ├── sidepanel/           # 5-tab Chrome Side Panel
 │   │   ├── types/               # canonicalFields.ts, profile.ts, messaging.ts, savedJob.ts
 │   │   └── utils/               # security.ts (XSS/protocol/clipboard/input bounds)
-│   └── tests/                   # 16 Vitest suites (143 tests)
+│   └── tests/                   # 27 Vitest suites (232 tests)
 ├── .env.example                 # Placeholder environment variables
 ├── CONTRIBUTING.md
 └── LICENSE
@@ -144,7 +144,7 @@ ApplyMate/
 * **No tracking or backend server:** happlied operates **no** remote database, telemetry, or analytics server.
 * **Optional AI:** External network calls occur **only** if you explicitly enable AI and enter your own Groq or Gemini API key in Settings—requests go directly from your browser to that provider.
 
-Read the full policy in [docs/PRIVACY.md](docs/PRIVACY.md).
+Read the full policy in [documentation/security-and-privacy/privacy-policy.md](documentation/security-and-privacy/privacy-policy.md).
 
 ---
 
