@@ -2,7 +2,7 @@
 
 **A privacy-first, local-first AI job application assistant and career copilot for Chrome (Manifest V3).**
 
-[![Tests](https://img.shields.io/badge/tests-232%20passed-brightgreen)](#run-locally)
+[![Tests](https://img.shields.io/badge/tests-236%20passed-brightgreen)](#run-locally)
 [![Manifest](https://img.shields.io/badge/Chrome-Manifest%20V3-blue)](#install-from-chrome-web-store)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -96,7 +96,7 @@ cd happlied/extension
 # 2. Install dependencies
 npm install
 
-# 3. Run unit & integration tests (232 tests)
+# 3. Run unit & integration tests (236 tests)
 npm test
 
 # 4. Build production bundle (outputs to extension/dist/)
@@ -132,7 +132,7 @@ ApplyMate/
 │   │   ├── sidepanel/           # 5-tab Chrome Side Panel
 │   │   ├── types/               # canonicalFields.ts, profile.ts, messaging.ts, savedJob.ts
 │   │   └── utils/               # security.ts (XSS/protocol/clipboard/input bounds)
-│   └── tests/                   # 27 Vitest suites (232 tests)
+│   └── tests/                   # 28 Vitest suites (236 tests)
 ├── tests/                       # Property-based (fast-check) & Playwright E2E tests
 ├── playwright-suite/            # 10-spec Playwright UI & ATS adapter suite
 ├── audit-tests/                 # Independent adversarial audit test suite
