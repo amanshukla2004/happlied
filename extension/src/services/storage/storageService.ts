@@ -240,11 +240,42 @@ export class StorageService {
         ? safeData.settings
         : null;
 
-    // Snapshot existing IDB stores so any mid-import failure rolls back atomically
+    // Snapshot existing IDB stores and chrome.storage.local keys so any mid-import failure rolls back atomically
     const idbStoreList = Object.values(STORES);
     const idbSnapshot = new Map<string, any[]>();
     for (const storeName of idbStoreList) {
       idbSnapshot.set(storeName, await indexedDBClient.getAll(storeName));
+    }
+
+    const storageKeysToSnapshot = Array.from(
+      new Set([
+        'happlied_profiles_meta',
+        'happlied_active_profile_id',
+        'applymate_certificates',
+        'applymate_achievements',
+        'happlied_email_templates',
+        'jobmate_settings',
+        ...(safeData.certificatesByProfile && typeof safeData.certificatesByProfile === 'object'
+          ? Object.keys(safeData.certificatesByProfile).filter((k) => k.startsWith('applymate_certificates'))
+          : []),
+      ])
+    );
+    const storageSnapshot = new Map<string, { existed: boolean; value: unknown }>();
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+      await new Promise<void>((resolve) => {
+        chrome.storage.local.get(storageKeysToSnapshot, (res) => {
+          for (const k of storageKeysToSnapshot) {
+            const existed = Boolean(res && Object.prototype.hasOwnProperty.call(res, k));
+            storageSnapshot.set(k, { existed, value: existed ? res[k] : undefined });
+          }
+          resolve();
+        });
+      });
+    } else if (typeof localStorage !== 'undefined') {
+      for (const k of storageKeysToSnapshot) {
+        const raw = localStorage.getItem(k);
+        storageSnapshot.set(k, { existed: raw !== null, value: raw });
+      }
     }
 
     try {
@@ -379,7 +410,7 @@ export class StorageService {
     profileService.clearCache();
     return true;
     } catch (importErr) {
-      // Roll back IndexedDB stores to pre-import snapshot on any failure
+      // Roll back IndexedDB stores and storage keys to pre-import snapshot on any failure
       for (const storeName of idbStoreList) {
         try {
           await indexedDBClient.clear(storeName);
@@ -389,6 +420,31 @@ export class StorageService {
           }
         } catch {
           // Best-effort rollback per store
+        }
+      }
+      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+        const toSet: Record<string, unknown> = {};
+        const toRemove: string[] = [];
+        for (const [k, snap] of storageSnapshot.entries()) {
+          if (snap.existed) toSet[k] = snap.value;
+          else toRemove.push(k);
+        }
+        await new Promise<void>((resolve) => {
+          const finishRemove = () => {
+            if (toRemove.length > 0) chrome.storage.local.remove(toRemove, () => resolve());
+            else resolve();
+          };
+          if (Object.keys(toSet).length > 0) chrome.storage.local.set(toSet, finishRemove);
+          else finishRemove();
+        });
+      } else if (typeof localStorage !== 'undefined') {
+        for (const [k, snap] of storageSnapshot.entries()) {
+          try {
+            if (snap.existed && typeof snap.value === 'string') localStorage.setItem(k, snap.value);
+            else localStorage.removeItem(k);
+          } catch {
+            // Best-effort rollback
+          }
         }
       }
       profileService.clearCache();

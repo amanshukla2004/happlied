@@ -413,6 +413,11 @@ export const AiImportCard: React.FC<AiImportCardProps> = ({
         skills: selectedSections.skills ? d.skills : [],
         certificates: selectedSections.certificates ? d.certificates : [],
       });
+      if (!selectedSections.personal) {
+        mapped.personal = undefined as any;
+        mapped.address = undefined as any;
+        mapped.links = undefined as any;
+      }
       if (targetMode === 'new' && onCreateProfile && newProfileName.trim()) {
         await onCreateProfile(newProfileName.trim());
       }

@@ -219,4 +219,36 @@ describe('AiImportCard & AI Chat Import Flow', () => {
     expect(exportedJson.skills[0].name).toBe('Go');
     expect(exportedJson.certificates[0].name).toBe('AWS SAA');
   });
+
+  it('does not pass empty personal/address/links objects when Personal & Links is unchecked', async () => {
+    const onApply = vi.fn().mockResolvedValue(undefined);
+    const validJson = JSON.stringify({
+      schemaVersion: 1,
+      personal: { fullName: 'Priya Sharma', email: 'priya@example.com', phone: '+919876543210' },
+      address: { city: 'Bengaluru', state: 'Karnataka', country: 'India', postalCode: '560001' },
+      links: { linkedInUrl: 'https://linkedin.com/in/priya' },
+      education: [{ level: 'ug', institution: 'NIT Surathkal', degree: 'B.Tech', branch: 'CS', startYear: '2019', graduationYear: '2023', cgpa: '8.9' }],
+      experience: [],
+      projects: [],
+      skills: [],
+      certificates: [],
+    });
+
+    render(<AiImportCard variant="full" initialDraft={validJson} onApply={onApply} />);
+
+    fireEvent.click(screen.getByText(/Review and apply/i));
+    const personalCheckbox = screen.getByLabelText(/Personal & Links/i) as HTMLInputElement;
+    expect(personalCheckbox.checked).toBe(true);
+    fireEvent.click(personalCheckbox);
+    expect(personalCheckbox.checked).toBe(false);
+
+    fireEvent.click(screen.getByText(/Apply to Profile/i));
+    await waitFor(() => expect(onApply).toHaveBeenCalledTimes(1));
+
+    const appliedPayload = onApply.mock.calls[0][0];
+    expect(appliedPayload.personal).toBeUndefined();
+    expect(appliedPayload.address).toBeUndefined();
+    expect(appliedPayload.links).toBeUndefined();
+    expect(appliedPayload.education).toHaveLength(1);
+  });
 });

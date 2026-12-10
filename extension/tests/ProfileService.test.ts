@@ -84,4 +84,26 @@ describe('ProfileService', () => {
     const remaining = await profileService.getEducation();
     expect(remaining.length).toBe(0);
   });
+
+  it('preserves middleName and explicit fullName edits in updateProfile', async () => {
+    const withMiddle = await profileService.updateProfile({
+      personal: {
+        firstName: 'Ada',
+        middleName: 'Augusta',
+        lastName: 'Lovelace',
+        fullName: '',
+        email: 'ada@example.com',
+        phone: '1234567890',
+      },
+    });
+    expect(withMiddle.personal.fullName).toBe('Ada Augusta Lovelace');
+
+    const withCustomFull = await profileService.updateProfile({
+      personal: {
+        ...withMiddle.personal,
+        fullName: 'Countess Ada Lovelace',
+      },
+    });
+    expect(withCustomFull.personal.fullName).toBe('Countess Ada Lovelace');
+  });
 });

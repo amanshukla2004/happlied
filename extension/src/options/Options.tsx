@@ -361,6 +361,24 @@ export const Options: React.FC = () => {
     }
   };
 
+  const loadCertificatesForProfile = async (profileId: string): Promise<CertificateRecord[]> => {
+    const certKey = getCertificatesStorageKey(profileId);
+    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+      return new Promise((resolve) => {
+        chrome.storage.local.get([certKey], (res) => {
+          resolve(Array.isArray(res?.[certKey]) ? res[certKey] : []);
+        });
+      });
+    }
+    try {
+      const raw = localStorage.getItem(certKey);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
   const persistCertificates = async (nextCerts: CertificateRecord[], profileId: string = activeProfileId) => {
     const certKey = getCertificatesStorageKey(profileId);
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
@@ -373,6 +391,88 @@ export const Options: React.FC = () => {
       } catch {
         // ignore
       }
+    }
+  };
+
+  const pickNonEmptyFields = <T extends Record<string, any>>(obj?: Partial<T>): Partial<T> | undefined => {
+    if (!obj || typeof obj !== 'object') return undefined;
+    const out: Record<string, any> = {};
+    for (const [k, v] of Object.entries(obj)) {
+      if (typeof v === 'string') {
+        if (v.trim() !== '') out[k] = v;
+      } else if (Array.isArray(v)) {
+        if (v.length > 0) out[k] = v;
+      } else if (v !== undefined && v !== null) {
+        out[k] = v;
+      }
+    }
+    return Object.keys(out).length > 0 ? (out as Partial<T>) : undefined;
+  };
+
+  const applyParsedProfileData = async (data: ParsedResumeData, replaceParsedProjects: boolean) => {
+    const targetProfileId = await profileService.getActiveProfileId();
+    const cleanPersonal = pickNonEmptyFields(data.personal);
+    const cleanAddress = pickNonEmptyFields(data.address);
+    const cleanLinks = pickNonEmptyFields(data.links);
+    if (cleanPersonal || cleanAddress || cleanLinks) {
+      await profileService.updateProfile({
+        ...(cleanPersonal ? { personal: cleanPersonal as any } : {}),
+        ...(cleanAddress ? { address: cleanAddress as any } : {}),
+        ...(cleanLinks ? { links: cleanLinks as any } : {}),
+      });
+    }
+    if (data.education && data.education.length > 0) {
+      await upsertParsedEducation(data.education);
+    }
+    for (const exp of data.experience || []) {
+      await profileService.saveExperience(exp);
+    }
+    if (data.projects && data.projects.length > 0) {
+      if (replaceParsedProjects) {
+        const existingProjects = await projectService.getProjects();
+        for (const p of existingProjects) {
+          if (p.id.startsWith('proj-parsed-') || p.id.startsWith(`${targetProfileId}:proj-parsed-`)) {
+            await projectService.deleteProject(p.id);
+          }
+        }
+      }
+      for (const proj of data.projects) {
+        await projectService.saveProject(proj);
+      }
+    }
+    for (const sk of data.skills || []) {
+      await profileService.saveSkill(sk);
+    }
+    if (data.certificates && data.certificates.length > 0) {
+      const existingCerts = await loadCertificatesForProfile(targetProfileId);
+      const nextCerts = [...existingCerts, ...data.certificates];
+      setCertificateList(nextCerts);
+      await persistCertificates(nextCerts, targetProfileId);
+    }
+    if (data.achievements && data.achievements.length > 0) {
+      const nextAch = Array.from(new Set([...achievementsList, ...data.achievements]));
+      setAchievementsList(nextAch);
+      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+        await new Promise<void>((resolve) =>
+          chrome.storage.local.set({ applymate_achievements: nextAch }, () => resolve())
+        );
+      } else {
+        try {
+          localStorage.setItem('applymate_achievements', JSON.stringify(nextAch));
+        } catch {
+          // ignore
+        }
+      }
+      const nowIso = new Date().toISOString();
+      await answerService.saveAnswer({
+        id: `ans-achievements-${targetProfileId}`,
+        question: 'Key Achievements & Honors',
+        answer: nextAch.map((a) => `• ${a}`).join('\n'),
+        category: 'Other',
+        tags: ['achievements', 'honors', 'awards', 'accomplishments'],
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
     }
   };
 
@@ -1150,57 +1250,7 @@ export const Options: React.FC = () => {
                       onOpenVault={() => setActiveSection('vault')}
                       onSkipManual={() => setActiveSection('personal')}
                       onApply={async (data: ParsedResumeData) => {
-                        if (data.personal || data.address || data.links) {
-                          await profileService.updateProfile({
-                            personal: data.personal as any,
-                            address: data.address as any,
-                            links: data.links as any,
-                          });
-                        }
-                        if (data.education && data.education.length > 0) {
-                          await upsertParsedEducation(data.education);
-                        }
-                        for (const exp of data.experience) {
-                          await profileService.saveExperience(exp);
-                        }
-                        if (data.projects && data.projects.length > 0) {
-                          for (const proj of data.projects) {
-                            await projectService.saveProject(proj);
-                          }
-                        }
-                        for (const sk of data.skills) {
-                          await profileService.saveSkill(sk);
-                        }
-                        if (data.certificates && data.certificates.length > 0) {
-                          const nextCerts = [...certificateList, ...data.certificates];
-                          setCertificateList(nextCerts);
-                          await persistCertificates(nextCerts);
-                        }
-                        if (data.achievements && data.achievements.length > 0) {
-                          const nextAch = Array.from(new Set([...achievementsList, ...data.achievements]));
-                          setAchievementsList(nextAch);
-                          if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-                            await new Promise<void>((resolve) =>
-                              chrome.storage.local.set({ applymate_achievements: nextAch }, () => resolve())
-                            );
-                          } else {
-                            try {
-                              localStorage.setItem('applymate_achievements', JSON.stringify(nextAch));
-                            } catch {
-                              // ignore
-                            }
-                          }
-                          const nowIso = new Date().toISOString();
-                          await answerService.saveAnswer({
-                            id: `ans-achievements-${activeProfileId}`,
-                            question: 'Key Achievements & Honors',
-                            answer: nextAch.map((a) => `• ${a}`).join('\n'),
-                            category: 'Other',
-                            tags: ['achievements', 'honors', 'awards', 'accomplishments'],
-                            createdAt: nowIso,
-                            updatedAt: nowIso,
-                          });
-                        }
+                        await applyParsedProfileData(data, false);
                         if (typeof chrome !== 'undefined' && chrome.storage?.local) {
                           chrome.storage.local.set({ happlied_ai_import_used: true });
                         }
@@ -1401,50 +1451,7 @@ export const Options: React.FC = () => {
                 }}
                 onApplyParsedData={async (data) => {
                   try {
-                    if (data.personal || data.address || data.links) {
-                      await profileService.updateProfile({
-                        personal: data.personal as any,
-                        address: data.address as any,
-                        links: data.links as any,
-                      });
-                    }
-                    if (data.education && data.education.length > 0) {
-                      await upsertParsedEducation(data.education);
-                    }
-                    for (const exp of data.experience) {
-                      await profileService.saveExperience(exp);
-                    }
-                    if (data.projects && data.projects.length > 0) {
-                      const existingProjects = await projectService.getProjects();
-                      for (const p of existingProjects) {
-                        if (p.id.startsWith('proj-parsed-')) {
-                          await projectService.deleteProject(p.id);
-                        }
-                      }
-                      for (const proj of data.projects) {
-                        await projectService.saveProject(proj);
-                      }
-                    }
-                    for (const sk of data.skills) {
-                      await profileService.saveSkill(sk);
-                    }
-                    if (data.certificates && data.certificates.length > 0) {
-                      const nextCerts = [...certificateList, ...data.certificates];
-                      setCertificateList(nextCerts);
-                      await persistCertificates(nextCerts);
-                    }
-                    if (data.achievements && data.achievements.length > 0) {
-                      const nowIso = new Date().toISOString();
-                      await answerService.saveAnswer({
-                        id: `ans-achievements-${activeProfileId}`,
-                        question: 'Key Achievements & Honors',
-                        answer: data.achievements.map((a) => `• ${a}`).join('\n'),
-                        category: 'Other',
-                        tags: ['achievements', 'honors', 'awards', 'accomplishments'],
-                        createdAt: nowIso,
-                        updatedAt: nowIso,
-                      });
-                    }
+                    await applyParsedProfileData(data, true);
                     await loadData();
                     showToast('✨ Profile auto-populated from resume (100% Client-Side)!');
                   } catch (err) {

@@ -979,8 +979,23 @@ export const SidePanel: React.FC = () => {
             setErrorMessage(response.error || 'Could not fill fields — refresh the webpage tab and try again.');
             return;
           }
+          const results = response?.data?.results;
           const newlyFilled = new Set(filledFieldIds);
-          targetIds.forEach((id) => newlyFilled.add(id));
+          if (Array.isArray(results)) {
+            let failedCount = 0;
+            for (const r of results) {
+              if (r?.success && r.fieldId) {
+                newlyFilled.add(r.fieldId);
+              } else {
+                failedCount++;
+              }
+            }
+            if (failedCount > 0) {
+              setErrorMessage(`${failedCount} field${failedCount > 1 ? 's' : ''} could not be filled automatically.`);
+            }
+          } else {
+            targetIds.forEach((id) => newlyFilled.add(id));
+          }
           setFilledFieldIds(newlyFilled);
         });
       } else {

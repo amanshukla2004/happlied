@@ -305,9 +305,23 @@ export class ProfileService {
       preferences: { ...current.preferences, ...(updates.preferences || {}) },
       updatedAt: new Date().toISOString(),
     };
-    // Ensure fullName is synchronized if firstName or lastName changes
-    if (updated.personal.firstName || updated.personal.lastName) {
-      updated.personal.fullName = `${updated.personal.firstName} ${updated.personal.lastName}`.trim();
+    // Synchronize fullName with name parts unless an explicit custom fullName was provided
+    const explicitFull = updates.personal?.fullName?.trim();
+    const hasCustomFull = Boolean(explicitFull && explicitFull !== current.personal?.fullName?.trim());
+    if (hasCustomFull) {
+      updated.personal.fullName = explicitFull!;
+    } else if (updated.personal.firstName || updated.personal.middleName || updated.personal.lastName) {
+      const computed = [
+        updated.personal.firstName,
+        updated.personal.middleName,
+        updated.personal.lastName,
+      ]
+        .map((s) => (s || '').trim())
+        .filter(Boolean)
+        .join(' ');
+      if (computed) {
+        updated.personal.fullName = computed;
+      }
     }
     const saved = await indexedDBClient.put(STORES.PROFILES, updated);
     this.cachedProfile = saved;

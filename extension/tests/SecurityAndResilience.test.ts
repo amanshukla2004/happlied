@@ -159,4 +159,74 @@ Send applications directly to careers@stripe.com with subject 'Staff Frontend En
       expect(result.type).toBe('email');
     });
   });
+
+  describe('Storage Backup Rollback Integrity', () => {
+    it('rolls back localStorage/chrome.storage keys if importAllData fails mid-restore', async () => {
+      const { storageService } = await import('../src/services/storage/storageService');
+      const { indexedDBClient, STORES } = await import('../src/services/storage/indexedDB');
+
+      const store = new Map<string, unknown>([['applymate_achievements', ['Original Achievement']]]);
+      const origLocal = chrome.storage.local;
+      (chrome.storage as any).local = {
+        get: (keys: string | string[], cb: (items: Record<string, unknown>) => void) => {
+          const list = Array.isArray(keys) ? keys : [keys];
+          const res: Record<string, unknown> = {};
+          for (const k of list) if (store.has(k)) res[k] = store.get(k);
+          cb(res);
+        },
+        set: (items: Record<string, unknown>, cb?: () => void) => {
+          for (const [k, v] of Object.entries(items)) store.set(k, v);
+          cb?.();
+        },
+        remove: (keys: string | string[], cb?: () => void) => {
+          const list = Array.isArray(keys) ? keys : [keys];
+          for (const k of list) store.delete(k);
+          cb?.();
+        },
+      };
+
+      const origPut = indexedDBClient.put.bind(indexedDBClient);
+      const putSpy = vi.spyOn(indexedDBClient, 'put').mockImplementation(async (storeName, item) => {
+        if (storeName === STORES.SAVED_JOBS) {
+          throw new Error('Simulated IDB quota error');
+        }
+        return origPut(storeName, item);
+      });
+
+      try {
+        await expect(
+          storageService.importAllData({
+            achievements: ['Corrupted New Achievement'],
+            savedJobs: [
+              {
+                id: 'job-fail',
+                rawText: 'Test',
+                jobTitle: 'Dev',
+                company: 'Acme',
+                type: 'other',
+                applyEmail: null,
+                applyPhone: null,
+                requiredSubject: null,
+                requiredInstructions: null,
+                formLink: null,
+                formQuestions: [],
+                deadline: null,
+                summary: null,
+                jobDescription: null,
+                status: 'to-apply',
+                extractionStatus: 'success',
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString(),
+              },
+            ],
+          })
+        ).rejects.toThrow('Simulated IDB quota error');
+
+        expect(store.get('applymate_achievements')).toEqual(['Original Achievement']);
+      } finally {
+        putSpy.mockRestore();
+        (chrome.storage as any).local = origLocal;
+      }
+    });
+  });
 });
