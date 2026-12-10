@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Zoho Recruit - Career Portal</title>
+</head>
+<body>
+  <form id="rec_form_123" action="https://recruit.zohopublic.com/apply">
+    <h1>Apply Now</h1>
+    <div class="crc-form-row">
+      <label for="zr-first">First Name</label>
+      <input id="zr-first" name="First Name" fieldlabel="First Name" type="text" required />
+    </div>
+    <div class="crc-form-row">
+      <label for="zr-last">Last Name</label>
+      <input id="zr-last" name="Last Name" fieldlabel="Last Name" type="text" required />
+    </div>
+    <div class="crc-form-row">
+      <label for="zr-email">Email</label>
+      <input id="zr-email" name="Email" fieldlabel="Email" type="email" required />
+    </div>
+    <div class="crc-form-row">
+      <label for="zr-linkedin">LinkedIn</label>
+      <input id="zr-linkedin" name="LinkedIn" fieldlabel="LinkedIn" type="url" />
+    </div>
+    <button type="submit" id="zr-submit">Submit</button>
+  </form>
+  <pre id="submitted-json"></pre>
+  <script>
+    document.getElementById('rec_form_123').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var obj = {};
+      fd.forEach(function (v, k) { obj[k] = v; });
+      document.getElementById('submitted-json').textContent = JSON.stringify(obj);
+    });
+  </script>
+</body>
+</html>

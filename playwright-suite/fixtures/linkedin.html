@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>LinkedIn Easy Apply</title>
+</head>
+<body>
+  <div class="jobs-easy-apply-form" data-easy-apply-modal="true">
+    <h1>Apply to Acme Corp</h1>
+    <form id="li-form">
+      <label for="li-first">First name</label>
+      <input id="li-first" name="firstName" type="text" required />
+
+      <label for="li-last">Last name</label>
+      <input id="li-last" name="lastName" type="text" required />
+
+      <label for="li-email">Email address</label>
+      <input id="li-email" name="email" type="email" required />
+
+      <label for="li-phone">Mobile phone number</label>
+      <input id="li-phone" name="phone" type="tel" />
+
+      <button type="submit" id="li-submit">Submit application</button>
+    </form>
+    <pre id="submitted-json"></pre>
+  </div>
+  <script>
+    document.getElementById('li-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var obj = {};
+      fd.forEach(function (v, k) { obj[k] = v; });
+      document.getElementById('submitted-json').textContent = JSON.stringify(obj);
+    });
+  </script>
+</body>
+</html>

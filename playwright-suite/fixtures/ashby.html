@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Ashby — Shadow DOM, Radios, Checkboxes</title></head>
+<body>
+  <h1>Ashby Application</h1>
+  <div id="open-shadow-host"></div>
+  <div id="closed-shadow-host"></div>
+  <form id="ashby-main-form">
+    <fieldset>
+      <legend>Are you authorized to work in the US?</legend>
+      <label><input type="radio" name="work_auth" value="Yes" /> Yes</label>
+      <label><input type="radio" name="work_auth" value="No" /> No</label>
+    </fieldset>
+    <fieldset>
+      <legend>Are you willing to relocate?</legend>
+      <label><input type="checkbox" name="relocate" value="true" /> Willing to relocate</label>
+    </fieldset>
+    <button type="submit">Submit</button>
+  </form>
+  <pre id="submitted-json"></pre>
+  <script>
+    const openHost = document.getElementById('open-shadow-host');
+    const openShadow = openHost.attachShadow({ mode: 'open' });
+    openShadow.innerHTML = `
+      <form id="shadow-form">
+        <label for="s_name">Full Name</label>
+        <input id="s_name" name="fullName" type="text" />
+        <label for="s_email">Email</label>
+        <input id="s_email" name="email" type="email" />
+      </form>
+    `;
+
+    const closedHost = document.getElementById('closed-shadow-host');
+    const closedShadow = closedHost.attachShadow({ mode: 'closed' });
+    closedShadow.innerHTML = `
+      <label for="c_phone">Phone</label>
+      <input id="c_phone" name="phone" type="tel" />
+    `;
+
+    document.getElementById('ashby-main-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const obj = Object.fromEntries(fd.entries());
+      obj.shadowFullName = openShadow.getElementById('s_name').value;
+      obj.shadowEmail = openShadow.getElementById('s_email').value;
+      obj.closedPhone = closedShadow.getElementById('c_phone').value;
+      window.__submittedPayload = obj;
+      document.getElementById('submitted-json').textContent = JSON.stringify(obj);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Oracle Cloud HCM - Candidate Application</title>
+</head>
+<body>
+  <main class="oj-form-layout">
+    <h1>Oracle Cloud HCM Application</h1>
+    <form id="oracle-form">
+      <div class="oj-text-field">
+        <label for="ora-first">First Name *</label>
+        <input id="ora-first" name="firstName" type="text" required />
+      </div>
+      <div class="oj-text-field">
+        <label for="ora-last">Last Name *</label>
+        <input id="ora-last" name="lastName" type="text" required />
+      </div>
+      <div class="oj-text-field">
+        <label for="ora-email">Email *</label>
+        <input id="ora-email" name="email" type="email" required />
+      </div>
+      <div class="oj-select">
+        <label for="ora-country">Country *</label>
+        <select id="ora-country" name="country" aria-label="Country">
+          <option value="">Select...</option>
+          <option value="US">United States</option>
+          <option value="GB">United Kingdom</option>
+          <option value="IN">India</option>
+        </select>
+      </div>
+      <div class="oj-text-field">
+        <label for="ora-min-pay">Minimum Pay</label>
+        <input id="ora-min-pay" name="minimumPay" type="number" inputmode="numeric" />
+      </div>
+      <button type="submit" id="ora-submit">Submit</button>
+    </form>
+    <pre id="submitted-json"></pre>
+  </main>
+  <script>
+    document.getElementById('oracle-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var obj = {};
+      fd.forEach(function (v, k) { obj[k] = v; });
+      document.getElementById('submitted-json').textContent = JSON.stringify(obj);
+    });
+  </script>
+</body>
+</html>

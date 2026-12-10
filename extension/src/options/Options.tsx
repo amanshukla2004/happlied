@@ -16,6 +16,7 @@ import { useTheme } from '../hooks/useTheme';
 import { getSupportFormUrl } from '../utils/supportForm';
 
 import { OverviewView } from './views/OverviewView';
+import { FeaturesView } from './views/FeaturesView';
 import { PersonalView } from './views/PersonalView';
 import { AddressView } from './views/AddressView';
 import { LinksView } from './views/LinksView';
@@ -68,6 +69,7 @@ import { SavedJobRecord } from '../types/savedJob';
 
 type SectionId =
   | 'overview'
+  | 'features'
   | 'profiles'
   | 'import'
   | 'personal'
@@ -231,9 +233,11 @@ export const Options: React.FC = () => {
     const hash = window.location.hash.replace('#', '');
     if (hash === 'import') setActiveSection('import');
     if (hash === 'saved-jobs') setActiveSection('saved-jobs');
+    if (hash === 'features') setActiveSection('features');
     window.addEventListener('hashchange', () => {
       if (window.location.hash === '#import') setActiveSection('import');
       if (window.location.hash === '#saved-jobs') setActiveSection('saved-jobs');
+      if (window.location.hash === '#features') setActiveSection('features');
     });
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       chrome.storage.local.get(['applymate_initial_tab'], (res) => {
@@ -818,11 +822,18 @@ export const Options: React.FC = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1px' }}>
             {/* Overview - Prominent (Request #8) */}
             {renderNavButton('overview', 'Overview', {
-              minHeight: '32px',
+              minHeight: '29px',
+              height: '29px',
               fontSize: '13.5px',
               fontWeight: 700,
-              marginBottom: '2px',
+              marginBottom: '1px',
             })}
+            {renderNavButton(
+              'features',
+              'Features',
+              { minHeight: '27px', height: '27px', marginBottom: '1px' },
+              <Sparkles size={14} style={{ color: 'var(--accent-active)' }} />
+            )}
 
             {/* Track - Brought below Overview (Request #5 & #7 & #9) */}
             <h3 style={{ color: 'var(--cat-track)', display: 'flex', alignItems: 'center', gap: '5px' }}>
@@ -927,6 +938,9 @@ export const Options: React.FC = () => {
 
         {/* Content Stage */}
         <main className="content-stage">
+            {activeSection === 'features' && (
+              <FeaturesView onNavigate={(sec) => setActiveSection(sec as SectionId)} />
+            )}
             {activeSection === 'overview' && (
               <OverviewView
                 profile={profile}

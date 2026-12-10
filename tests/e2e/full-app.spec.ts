@@ -55,7 +55,24 @@ test('Full App E2E: Dashboard (options.html), Popup (popup.html), SidePanel (sid
     });
   });
 
-  // Navigate across main Dashboard sections if visible
+  // Navigate across main Dashboard sections including Features Discovery
+  const featuresBtn = optPage.getByRole('button', { name: /^Features$/i }).first();
+  await expect(featuresBtn).toBeVisible();
+  await featuresBtn.click();
+  await expect(optPage.locator('body')).toContainText('Discover happlied');
+  await expect(optPage.locator('body')).toContainText('Your Application Toolkit');
+
+  // Verify Keyboard Shortcuts modal & Calm/Dark theme compatibility
+  await optPage.getByRole('button', { name: /Open keyboard shortcuts/i }).click();
+  await expect(optPage.locator('body')).toContainText('Instant 1-Click Autofill');
+  await optPage.getByRole('button', { name: 'Done' }).click();
+
+  await optPage.evaluate(() => {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.setAttribute('data-calm', 'on');
+  });
+  await expect(optPage.locator('body')).toContainText('Your data. Your rules.');
+
   for (const label of ['Personal', 'Experience', 'Saved Jobs', 'Settings']) {
     const navBtn = optPage.getByRole('button', { name: new RegExp(label, 'i') }).first();
     if (await navBtn.isVisible().catch(() => false)) {

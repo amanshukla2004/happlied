@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "typeRoots": [
+      "./node_modules/@types"
+    ],
+    "types": [
+      "node",
+      "chrome"
+    ],
+    "noEmit": true
+  },
+  "include": [
+    "helpers/**/*.ts",
+    "specs/**/*.ts",
+    "playwright.config.ts"
+  ]
+}

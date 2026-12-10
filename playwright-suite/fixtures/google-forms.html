@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Google Forms - Software Engineer Application</title>
+</head>
+<body>
+  <form id="gforms-form" action="/forms/d/e/1FAIpQLScTest/formResponse">
+    <div class="Qr7Oae" role="listitem">
+      <div class="M7eMe">Full Name</div>
+      <input type="text" aria-label="Full Name" name="entry.1001" required />
+    </div>
+    <div class="Qr7Oae" role="listitem">
+      <div class="M7eMe">Email Address</div>
+      <input type="email" aria-label="Email Address" name="entry.1002" required />
+    </div>
+    <div class="Qr7Oae" role="listitem">
+      <div class="M7eMe">LinkedIn Profile</div>
+      <input type="url" aria-label="LinkedIn Profile" name="entry.1003" />
+    </div>
+    <div class="Qr7Oae" role="listitem">
+      <div class="M7eMe">Are you legally authorized to work?</div>
+      <div role="radiogroup" aria-label="Are you legally authorized to work?">
+        <div role="radio" data-value="Yes" aria-label="Yes" aria-checked="false" tabindex="0">Yes</div>
+        <div role="radio" data-value="No" aria-label="No" aria-checked="false" tabindex="0">No</div>
+      </div>
+    </div>
+    <button type="submit" id="gf-submit">Submit</button>
+  </form>
+  <pre id="submitted-json"></pre>
+  <script>
+    document.querySelectorAll('[role="radio"]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var group = el.closest('[role="radiogroup"]');
+        group.querySelectorAll('[role="radio"]').forEach(function (r) { r.setAttribute('aria-checked', 'false'); });
+        el.setAttribute('aria-checked', 'true');
+      });
+    });
+    document.getElementById('gforms-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var obj = {};
+      fd.forEach(function (v, k) { obj[k] = v; });
+      var checked = document.querySelector('[role="radio"][aria-checked="true"]');
+      obj.authorized = checked ? checked.getAttribute('data-value') : '';
+      document.getElementById('submitted-json').textContent = JSON.stringify(obj);
+    });
+  </script>
+</body>
+</html>

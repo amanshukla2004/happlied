@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Generic Career Application</title>
+</head>
+<body>
+  <main>
+    <h1>Software Engineer Application</h1>
+    <form id="generic-form">
+      <label for="gen-name">Full Name</label>
+      <input id="gen-name" name="fullName" type="text" required />
+
+      <label for="gen-email">Email Address</label>
+      <input id="gen-email" name="email" type="email" required />
+
+      <label for="gen-phone">Phone Number</label>
+      <input id="gen-phone" name="phone" type="tel" />
+
+      <label for="gen-github">GitHub URL</label>
+      <input id="gen-github" name="github" type="url" />
+
+      <label for="gen-salary">Expected Salary (USD)</label>
+      <input id="gen-salary" name="expectedSalary" type="number" />
+
+      <label for="gen-summary">Why do you want to work here?</label>
+      <textarea id="gen-summary" name="coverNote"></textarea>
+
+      <button type="submit" id="gen-submit">Apply</button>
+    </form>
+    <pre id="submitted-json"></pre>
+  </main>
+  <script>
+    document.getElementById('generic-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var obj = {};
+      fd.forEach(function (v, k) { obj[k] = v; });
+      document.getElementById('submitted-json').textContent = JSON.stringify(obj);
+    });
+  </script>
+</body>
+</html>
